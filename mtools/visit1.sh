@@ -1,7 +1,7 @@
 #!/bin/bash
 # The first visit to the PC (README walk steps 1 and 2): the folder must not exist yet; push the scripts, the shelf and
 # the two clip sets; start the setup and the Hub fetch under the shared yield wrapper. Each pc.sh call reads the lock
-# feed first and refuses during another lane's timing.
+# feed first and refuses during another job's timing.
 set -uo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"
 pcsh="$K/tools/pc.sh"

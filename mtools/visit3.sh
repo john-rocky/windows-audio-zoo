@@ -1,7 +1,7 @@
 #!/bin/bash
-# The third visit (after the 13:00 kill inside another lane's lock), at the end of another lane's cleanup in the PC's order: push, then
+# The third visit (after the 13:00 kill inside another job's lock), at the end of another job's cleanup in the PC's order: push, then
 # the references and the Whisper GenAI export side by side (about 13 GB together: the PC order's 16 GB cap for untimed
-# work without a lock), detached without yield_run (killed around other lanes' locks, run again after 60 s free).
+# work without a lock), detached without yield_run (killed around other jobs' locks, run again after 60 s free).
 set -uo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"
 pcsh="$K/tools/pc.sh"

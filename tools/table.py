@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RESULTS_AUDIO_WINDOWS.md's table from results/<model>/*.json (this lane's cells, tools/results.py) and
+"""RESULTS_AUDIO_WINDOWS.md's table from results/<model>/*.json (this repo's cells, tools/results.py) and
 results/existing/*.json (cells collected from earlier work on this PC; kept local, not in this repo). The text above and below the table (conclusion,
 notes) is kept as written in RESULTS_AUDIO_WINDOWS.md; only the part between the markers is replaced.
 

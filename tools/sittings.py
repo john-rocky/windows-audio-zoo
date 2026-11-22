@@ -10,9 +10,9 @@ sitting's control head runs 3 times and sets it.
 --end-by: the ISO time no cell may run past (the chain leaves the rest to a later sitting, control.json left_cells).
 --cells with a new sitting name (e.g. --only s4 --cells <left cells>): a later sitting of those cells, any device.
 --no-windows: the sitting is one block to --end-by (the PC's order of the night 11-09/10): the chain opens no duty
-window for other lanes' notes (a slot_now.txt request from the Mac still applies).
---slots: a fixed slot for another lane in every sitting's plan (tools/make_plan.py timed --slots), e.g. another lane's block:
-    '[{"who": "another lane", "release_at": "2026-11-09T21:07:00+09:00", "give_up_at": "2026-11-09T21:37:00+09:00"}]'
+window for other jobs' notes (a slot_now.txt request from the Mac still applies).
+--slots: a fixed slot for another job in every sitting's plan (tools/make_plan.py timed --slots), e.g. another job's block:
+    '[{"who": "another job", "release_at": "2026-11-09T21:07:00+09:00", "give_up_at": "2026-11-09T21:37:00+09:00"}]'
 """
 import argparse
 import json

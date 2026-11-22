@@ -1,6 +1,6 @@
 #!/bin/bash
-# Take Z3's untimed lock back after another lane's short block, from the Mac (the shared feed only, no ssh until the take):
-#   1. wait until the feed shows another lane's lock (give up after <wait min>: then the PC counts as free)
+# Take Z3's untimed lock back after another job's short block, from the Mac (the shared feed only, no ssh until the take):
+#   1. wait until the feed shows another job's lock (give up after <wait min>: then the PC counts as free)
 #   2. wait until busy.txt has been free 60 s in a row
 #   3. tools/pc.sh lock take "<what>" (pc\lock.ps1 waits its own 60 s free on the PC)
 #

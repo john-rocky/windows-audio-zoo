@@ -1,7 +1,7 @@
 #!/bin/bash
 # A sitting's end_by, kept from the Mac when the chain on the PC cannot keep it itself (a chain started before
 # pc/chain.ps1 learned to skip a take-back near end_by: 11-09's evening s1). At <end_by> (HH:MM:SS today), if the
-# sitting's chain has not written its done file, stop it: never by an ssh during another lane's timing lock (then wait
+# sitting's chain has not written its done file, stop it: never by an ssh during another job's timing lock (then wait
 # for that lock to go, and act inside the free minute before the chain could take the lock back). On the PC: kill the
 # chain and its engine processes, take Z3's window.txt and busy.txt away if they are Z3's, and write the chain's done
 # file ("FAIL stopped from the Mac at end_by"), so tools/sitting.sh ends as after any chain: pull, release, exit.
@@ -30,7 +30,7 @@ while true; do
   done_on_mac && { say "sitting $sit ended while waiting: nothing to do"; exit 0; }
   b=$(last_busy)
   if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${Z3_LABEL:-Z3} "* ]]; then
-    sleep 3; continue   # another lane's timing: no ssh; its return frees a minute in which the chain cannot take back yet
+    sleep 3; continue   # another job's timing: no ssh; its return frees a minute in which the chain cannot take back yet
   fi
   break
 done

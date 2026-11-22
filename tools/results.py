@@ -153,7 +153,7 @@ def cell_parts(cell):
     return model, rt, form, dev
 
 
-# runs that left no runner JSON, from the lane's notes (the chain's record does not say why an engine ended)
+# runs that left no runner JSON, with the reason noted by hand (the chain's record does not say why an engine ended)
 NO_JSON_NOTE = {"granite/litertlm-npu": "stopped by hand 22 min in with 60 to 69 of the 70 first-pass clips done: the "
                                         "stop read the runner's progress lines (clips 1, 2 and every 10th) as 8 clips "
                                         "(ended at 15:12 on 11-09, its progress lines in run1.stdout.kept.txt; "

@@ -2,7 +2,7 @@
 # One timed Z3 sitting on the PC, from the Mac:
 #   1. wait on the Mac (the lock feed: PC_FEED_CMD, as in tools/pc.sh; every 10 s, no ssh) until busy.txt
 #      has been free for 60 s in a row
-#   2. the Z3 lock ("Z3 timing: sitting <plan> ... until HH:MM") and the lane's quiet gate (3 x 5 s under 15 % CPU,
+#   2. the Z3 lock ("Z3 timing: sitting <plan> ... until HH:MM") and the quiet gate (3 x 5 s under 15 % CPU,
 #      RTX empty, build tools quiet; at most 10 min, else the lock goes back and the sitting waits 10 min)
 #   3. pc/chain.ps1 -Mode timed on the plan, detached: control-warm, control-head (stops the sitting when off the known
 #      value by more than 5 %), the cells, control-tail; duty gaps and slots inside. This side waits in one long

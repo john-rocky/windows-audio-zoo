@@ -2,7 +2,7 @@
  "sitting": "z3b-first-n",
  "made": "2026-11-10T11:01:46+09:00",
  "mode": "first",
- "note": "Z3b: the first pass of Granite Speech 5.0 2B on LiteRT-LM's NPU backend over every clip of S220 (Z3's first pass was stopped by hand at 60-69 of its 70 clips, 11-09 15:12). Untimed; killed at any other lane's lock and run again from its start once the lock has been free 60 s.",
+ "note": "Z3b: the first pass of Granite Speech 5.0 2B on LiteRT-LM's NPU backend over every clip of S220 (Z3's first pass was stopped by hand at 60-69 of its 70 clips, 11-09 15:12). Untimed; killed at any other job's lock and run again from its start once the lock has been free 60 s.",
  "units": [
   {
    "cell": "granite/litertlm-npu",

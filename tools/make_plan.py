@@ -340,7 +340,7 @@ def steps():
 def writeback_steps(sitting, cell_ids):
     # one step per TTS cell (11-10): Whisper encodes a 30 s window per sentence (the first pass's write-back: 60
     # sentences in 9.9 min with the load, 11-09 15:11), so 7 timed cells x 50 take about an hour; a kill for another
-    # lane's lock then reruns one cell, not all, and each step's limit holds while another job shares the CPU
+    # job's lock then reruns one cell, not all, and each step's limit holds while another job shares the CPU
     lst = [step(f"writeback-{sitting}-{c.split('/')[1]}", "py",
                 [r"{ROOT}\pc\writeback.py", "--asr-dir", rf"{M}\OpenVINO__whisper-large-v3-turbo-fp16-ov", "--run-json",
                  rf"{{ROOT}}\runs\{sitting}\{c.replace('/', chr(92))}\run1.json"], venv="ovg", timeout=40, ram=4)
@@ -393,7 +393,7 @@ def main():
                     help="first: clips per language (0 = every clip of the set; Z3b's full first pass of one cell)")
     ap.add_argument("--timeout-min", type=int, default=0, help="first / timed: every cell unit's time limit (minutes)")
     ap.add_argument("--no-windows", action="store_true",
-                    help="timed: one block to end_by (pc/chain.ps1 opens no duty window for other lanes' notes)")
+                    help="timed: one block to end_by (pc/chain.ps1 opens no duty window for other jobs' notes)")
     args = ap.parse_args()
     cs = cells()
     if args.what == "list":

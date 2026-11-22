@@ -2,19 +2,19 @@
 # The three timed sittings in a row, from the Mac: s1 (CPU) sets the control row's known value from its head (3 runs),
 # then s2 (Intel GPU + NPU) and s3 (RTX) are planned with that value (tools/sittings.py --known) and run.
 #
-#   mtools/sittings_run.sh [--after <lane>] [--from s1|s2|s3] [--end-by <iso>] [--slots '<json>']
+#   mtools/sittings_run.sh [--after <label>] [--from s1|s2|s3] [--end-by <iso>] [--slots '<json>']
 #   mtools/sittings_run.sh --left <name> [--own-head] [--no-windows] [--end-by <iso>] [--not-before <iso>]
-#                          [--after <lane> [--after-quiet <s>]]
+#                          [--after <label> [--after-quiet <s>]]
 #                                                              # a later sitting of the cells an end_by left
 #
-# --after <label>: first wait (the shared feed only, no ssh) until that lane's lock has come and gone, so the sittings
-#   start in the PC's order and not in a gap before it (tools/sitting.sh then waits its own 60 s free). A lane that
+# --after <label>: first wait (the shared feed only, no ssh) until that job's lock has come and gone, so the sittings
+#   start in the PC's order and not in a gap before it (tools/sitting.sh then waits its own 60 s free). A job that
 #   takes the lock several times needs the start by hand after its last return instead.
 # --end-by: no cell runs past it (pc/chain.ps1 leaves the rest, control.json left_cells); a sitting whose settle,
 #   control rows and first cell would not end before it is not started. The cells left go to raw/left_cells.txt.
-# --after-quiet <s>: after that lane's lock has gone, also wait until the feed has shown no lock for <s> seconds in a row
-#   (a lane that takes the lock again after a short gap, e.g. two timing sets and a smoke, goes first).
-# --not-before: first wait (no ssh) until that time; --after then looks for the lane's lock only from then on (a lane
+# --after-quiet <s>: after that job's lock has gone, also wait until the feed has shown no lock for <s> seconds in a row
+#   (a job that takes the lock again after a short gap, e.g. two timing sets and a smoke, goes first).
+# --not-before: first wait (no ssh) until that time; --after then looks for the job's lock only from then on (a job
 #   that took the lock earlier in the day does not start the sittings in a gap before its later slot).
 # --left <name>: one sitting named <name> of the cells in raw/left_cells.txt (cells may be added to it by hand first,
 #   e.g. those of a sitting without a passing tail row), with s1's known control value. raw/s1 is pulled first when
@@ -24,7 +24,7 @@
 #   conditions changed since s1: 11-09 20:12 MSI Center fixed at Extreme Performance). A head that stops the
 #   sitting (spread over 5 %) is taken once more from the start, its records kept as <name>-headfail-<time>.
 # --no-windows: the sittings are one block to --end-by (the PC's order of the night 11-09/10): the chain opens no duty
-#   window for other lanes' notes (tools/make_plan.py --no-windows; a slot_now.txt request still applies).
+#   window for other jobs' notes (tools/make_plan.py --no-windows; a slot_now.txt request still applies).
 # Log: raw/sittings_run.log; each sitting's own log is raw/<s>.sitting.log.
 set -uo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,7 +54,7 @@ plan() {  # plan <only> [known] [cells]
   (( nowindows )) && a+=(--no-windows)
   "${a[@]}" 2>&1 | tee -a "$log"
 }
-feed_free() {  # feed_free <what>: wait (feed only, at most 60 min) until no other lane holds a timing lock
+feed_free() {  # feed_free <what>: wait (feed only, at most 60 min) until no other job holds a timing lock
   local i feed b
   for i in $(seq 1 120); do
     if ! feed=$(bash -c "$PC_FEED_CMD" 2>/dev/null); then
@@ -62,13 +62,13 @@ feed_free() {  # feed_free <what>: wait (feed only, at most 60 min) until no oth
     fi
     b=$(printf '%s\n' "$feed" | awk '$3=="BUSY"' | tail -n 1)
     if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${Z3_LABEL:-Z3} "* ]]; then
-      (( i == 1 )) && say "another lane's timing lock: $1 waits (${b:0:110})"; sleep 30; continue
+      (( i == 1 )) && say "another job's timing lock: $1 waits (${b:0:110})"; sleep 30; continue
     fi
     return 0
   done
   say "$1: no free feed in 60 min"; return 1
 }
-push_plans() {  # only the plan files (the runners on the PC stay as they are); no ssh during another lane's timing lock
+push_plans() {  # only the plan files (the runners on the PC stay as they are); no ssh during another job's timing lock
   feed_free "the push" || return 1
   COPYFILE_DISABLE=1 tar -cf - pc/plans | ssh winpc "tar -xf - -C ${Z3_PC_ROOT_FWD:-C:/src/audiozoo}" && { say "plans pushed"; return 0; }
   say "plans not pushed (ssh / tar failed)"; return 1

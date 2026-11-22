@@ -1,7 +1,7 @@
 #!/bin/bash
 # After the timed sittings, from the Mac (README step 7): the TTS write-back of every timed Kokoro run with status OK
 # (pc/writeback.py: one fixed ASR, OpenVINO GenAI Whisper large-v3-turbo fp16 on the PC's CPU; untimed, so pc/steps.ps1
-# kills it for another lane's lock and runs it again from its start once the lock has been free 60 s), the pull of the
+# kills it for another job's lock and runs it again from its start once the lock has been free 60 s), the pull of the
 # sittings' runs (now with their write-backs) and of the references, then results/ and the table.
 #
 #   mtools/after_sittings.sh <sitting>[,<sitting>...]      e.g. s1,s2,s3,s4

@@ -77,7 +77,7 @@ JINJA_OFFICIAL = (
 
 
 def split_raw(raw):
-    """qwen_asr's parse_asr_output for the no-forced-language case (the LiteRT lane's common.split_raw)."""
+    """qwen_asr's parse_asr_output for the no-forced-language case."""
     s = (raw or "").strip()
     if ASR_TEXT_TAG not in s:
         return "", s
