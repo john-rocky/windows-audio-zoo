@@ -15,7 +15,7 @@ cd "$K"
 sits="$1"
 FIRST="first-a,first-an,first-b,first-bn,first-a2"
 R="${Z3_PC_ROOT:-C:\\src\\audiozoo}"
-PY="${Z3_SCORE_PY:-$HOME/venvs/d702exp/bin/python}"   # tools/results.py: the scorers' normalizers
+PY="${Z3_SCORE_PY:-$HOME/venvs/z3score/bin/python}"   # tools/results.py: the scorers' normalizers
 log="$K/raw/after_sittings.log"
 say() { echo "[$(date '+%F %T %Z')] $*" | tee -a "$log"; }
 rc=0
