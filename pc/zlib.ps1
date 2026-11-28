@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot          # C:\src\audiozoo (pc\ sits in it)
 $HomeDir = [Environment]::GetFolderPath("UserProfile")   # from the token, not the environment block
 $Pcup = Join-Path $HomeDir "pcup"
-if ($env:Z3_PCUP) { $Pcup = $env:Z3_PCUP }        # another folder for a dry run of the lock logic
+if ($env:AUDIO_ZOO_PCUP) { $Pcup = $env:AUDIO_ZOO_PCUP }        # another folder for a dry run of the lock logic
 $Busy = Join-Path $Pcup "busy.txt"
 # a PC without the shared-PC folder (README walk elsewhere): the lock file and the presence notes start empty
 foreach ($d in @($Pcup, (Join-Path $Pcup "active"))) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force $d | Out-Null } }
@@ -243,7 +243,7 @@ function Get-HostEnv {
 }
 # Suspend / resume a process tree (the shared PC's yield_run.ps1 does the same): a first-pass NPU engine is CPU-bound
 # while it compiles and holds no GPU memory, so it waits out another job's lock suspended instead of being killed
-Add-Type -Namespace Z3 -Name Native -MemberDefinition @"
+Add-Type -Namespace AudioZoo -Name Native -MemberDefinition @"
 [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr handle);
 [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr handle);
 [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
@@ -261,9 +261,9 @@ function Suspend-Tree([int]$Root) {
         $new = 0
         foreach ($p in (Get-TreePids $Root)) {
             if ($h.ContainsKey($p)) { continue }
-            $x = [Z3.Native]::OpenProcess(0x0800, $false, $p)
+            $x = [AudioZoo.Native]::OpenProcess(0x0800, $false, $p)
             if ($x -eq [IntPtr]::Zero) { continue }
-            if ([Z3.Native]::NtSuspendProcess($x) -eq 0) { $h[$p] = $x; $new++ } else { [void][Z3.Native]::CloseHandle($x) }
+            if ([AudioZoo.Native]::NtSuspendProcess($x) -eq 0) { $h[$p] = $x; $new++ } else { [void][AudioZoo.Native]::CloseHandle($x) }
         }
         if (-not $new) { break }
     }
@@ -271,7 +271,7 @@ function Suspend-Tree([int]$Root) {
 }
 function Resume-Tree($H) {
     $n = 0
-    foreach ($p in @($H.Keys)) { if ([Z3.Native]::NtResumeProcess($H[$p]) -eq 0) { $n++ }; [void][Z3.Native]::CloseHandle($H[$p]) }
+    foreach ($p in @($H.Keys)) { if ([AudioZoo.Native]::NtResumeProcess($H[$p]) -eq 0) { $n++ }; [void][AudioZoo.Native]::CloseHandle($H[$p]) }
     return $n
 }
 function Get-AvailGB { [math]::Round((New-Object Microsoft.VisualBasic.Devices.ComputerInfo).AvailablePhysicalMemory / 1GB, 1) }
@@ -296,7 +296,7 @@ function Get-GpuEnginePercent {
 
 # The job's gate after taking the lock: three 5 s windows in a row with CPU under 15 %, no RTX memory in use and the
 # build tools under 200 ms; at most $MaxMin minutes. Returns PASS or TIMEOUT and the readings.
-function Pass-LaneGate([string]$Log, [int]$MaxMin = 10) {
+function Test-QuietGate([string]$Log, [int]$MaxMin = 10) {
     $deadline = (Get-Date).AddMinutes($MaxMin)
     $ok = 0
     $seen = @()

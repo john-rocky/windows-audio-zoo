@@ -30,7 +30,7 @@
 - WER / CER は計時の pass の文で採点(first pass の文と同じかは計器)。
 
 ## 4. sitting(計時)と静かさ
-- 計時の sitting は `%USERPROFILE%\pcup\busy.txt` を CreateNew で取る(label `Z3`)。取った後の門 = windows-llm-zoo の Pass-LaneGate(5 s の CPU 3 回続けて 15 % 未満、他の process の RTX memory 50 MiB 未満、build の道具 200 ms 未満、上限 10 分)。run ごとの門 = windows-llm-zoo の Wait-RunQuiet(CPU 25 % 未満 3 読み、NVIDIA 800 MiB 未満、igpu の cell は GPU engine の和 10 % 未満、空き RAM ≥ cell の必要量、RAM が 10 分続けて足りなければ sitting を止めて上位 3 の持ち主を log に)。
+- 計時の sitting は `%USERPROFILE%\pcup\busy.txt` を CreateNew で取る(label `Z3`)。取った後の門 = windows-llm-zoo の Test-QuietGate(5 s の CPU 3 回続けて 15 % 未満、他の process の RTX memory 50 MiB 未満、build の道具 200 ms 未満、上限 10 分)。run ごとの門 = windows-llm-zoo の Wait-RunQuiet(CPU 25 % 未満 3 読み、NVIDIA 800 MiB 未満、igpu の cell は GPU engine の和 10 % 未満、空き RAM ≥ cell の必要量、RAM が 10 分続けて足りなければ sitting を止めて上位 3 の持ち主を log に)。
 - 鍵の duty: 他の作業が待つ間(`active\` か `yield\` の *.txt、年齢で切らない)、run の前に「鍵を持って 30 分経った」か「その run の終わりが鍵の 30 分を越える」なら 16.5 分外す(取り直しの直後の 1 run は長さに依らず始める)。外す間は `pcup\window.txt` に「Z3 open until <ISO>」、窓の時刻が終わったら消す。他の作業が返した後は 60 s 空いてから取り直し、60 s の settle と門。鍵の文に今の run の見込みの終わり(「run until about HH:mm」)。時刻の決まった他の作業の計時には window.txt を書かず、run の間で止めて時刻に外す(windows-llm-zoo の `slots.ps1` の形)。
 - **対照の行**: sitting の頭と終わりに、暖めの 1 run(数えない)の後、Whisper int8 の OpenVINO GenAI の CPU で S150 の各言語の最初の 10 clip(30 clip)の RTF。既知値 = この zoo の最初の sitting の頭の値(その sitting では頭と終わりが 5 % 以内)、2 回目以降の sitting は頭が既知値(同じ load の組 = 新しい process の cache なし)から 5 % を越えたら他の行を回さない。
 - 計時の間は自分の untimed の工程を走らせず、suspend で RAM を持たせない(windows-llm-zoo の lock.ps1 take の拒否を写す)。

@@ -39,7 +39,7 @@ import pyarrow.parquet as pq  # noqa: E402
 import soundfile as sf  # noqa: E402
 from huggingface_hub import hf_hub_download  # noqa: E402
 
-K = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLEURS = ("google/fleurs", "70bb2e84b976b7e960aa89f1c648e09c59f894dd")
 LIBRI = ("hf-internal-testing/librispeech_asr_dummy", "5be91486e11a2d616f4ec5db8d3fd248585ac07a")
 FUNASR = ("FunAudioLLM/Fun-ASR-Nano-2512", "272c57b82523ada6fd87095e955f8e29100979ab")
@@ -112,7 +112,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, help="folder for s150/ and s220/")
     ap.add_argument("--cache", default=None, help="Hub download cache (default: huggingface_hub's own)")
-    ap.add_argument("--fixtures", default=str(K / "fixtures"), help="the folder with the three index files")
+    ap.add_argument("--fixtures", default=str(REPO_ROOT / "fixtures"), help="the folder with the three index files")
     a = ap.parse_args()
     out, fx = pathlib.Path(a.out).resolve(), pathlib.Path(a.fixtures)
     s150, s220 = out / "s150", out / "s220"

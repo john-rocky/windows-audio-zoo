@@ -9,12 +9,12 @@
 #   mtools/endby_guard.sh <sitting> <HH:MM:SS> [--dry]
 # Log: raw/<sitting>.endby_guard.log.
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${PC_FEED_CMD:?set PC_FEED_CMD to the command that prints the PC lock feed (tools/pc.sh header)}"
-cd "$K"
+cd "$REPO_ROOT"
 sit="${1:?sitting}"; at="${2:?HH:MM:SS}"; dry="${3:-}"
-R="${Z3_PC_ROOT:-C:\\src\\audiozoo}"
-log="$K/raw/$sit.endby_guard.log"
+R="${AUDIO_ZOO_PC_ROOT:-C:\\src\\audiozoo}"
+log="$REPO_ROOT/raw/$sit.endby_guard.log"
 say() { echo "[$(date '+%F %T %Z')] $*" | tee -a "$log"; }
 done_on_mac() { grep -q "sitting $sit end:" "raw/$sit.sitting.log" 2>/dev/null; }
 last_busy() { bash -c "$PC_FEED_CMD" 2>/dev/null | awk '$3=="BUSY"' | tail -n 1; }
@@ -29,7 +29,7 @@ say "$at: sitting $sit has not ended"
 while true; do
   done_on_mac && { say "sitting $sit ended while waiting: nothing to do"; exit 0; }
   b=$(last_busy)
-  if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${Z3_LABEL:-Z3} "* ]]; then
+  if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${AUDIO_ZOO_LABEL:-Z3} "* ]]; then
     sleep 3; continue   # another job's timing: no ssh; its return frees a minute in which the chain cannot take back yet
   fi
   break
@@ -50,6 +50,6 @@ if ('$dry' -ne '--dry') {
 }
 EOF
 )
-if [[ "$dry" == "--dry" ]]; then printf '%s\n' "$ps1" | Z3_FORCE=1 tools/pc.sh ps 2>&1 | tee -a "$log"; exit 0; fi
-printf '%s\n' "$ps1" | Z3_FORCE=1 tools/pc.sh ps 2>&1 | tee -a "$log"
+if [[ "$dry" == "--dry" ]]; then printf '%s\n' "$ps1" | AUDIO_ZOO_FORCE=1 tools/pc.sh ps 2>&1 | tee -a "$log"; exit 0; fi
+printf '%s\n' "$ps1" | AUDIO_ZOO_FORCE=1 tools/pc.sh ps 2>&1 | tee -a "$log"
 say "guard done"

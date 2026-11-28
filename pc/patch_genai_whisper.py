@@ -21,7 +21,7 @@ import pathlib
 import shutil
 import sys
 
-MARK = "# Z3 patch: cross K/V per decoder layer"
+MARK = "# audio-zoo patch: cross K/V per decoder layer"
 EDITS = [
     ("        config.num_hidden_layers = config.encoder_layers\n",
      "        config.num_hidden_layers = config.encoder_layers\n"
@@ -44,7 +44,7 @@ def main():
         sys.exit("onnxruntime_genai is not installed in this interpreter")
     f = pathlib.Path(list(spec.submodule_search_locations)[0]) / "models" / "builders" / "whisper.py"
     text = f.read_text(encoding="utf-8")
-    if MARK in text:
+    if all(new.partition("  " + MARK)[0] in text for _, new in EDITS):
         print(f"PATCHED already: {f}")
         return
     missing = [i for i, (old, _) in enumerate(EDITS) if text.count(old) != 1]

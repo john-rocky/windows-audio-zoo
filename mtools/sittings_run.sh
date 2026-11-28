@@ -27,9 +27,9 @@
 #   window for other jobs' notes (tools/make_plan.py --no-windows; a slot_now.txt request still applies).
 # Log: raw/sittings_run.log; each sitting's own log is raw/<s>.sitting.log.
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${PC_FEED_CMD:?set PC_FEED_CMD to the command that prints the PC lock feed (tools/pc.sh header)}"
-cd "$K"
+cd "$REPO_ROOT"
 after=""; from="s1"; slots=""; endby=""; leftname=""; notbefore=""; ownhead=0; afterquiet=0; nowindows=0
 while (( $# )); do
   case "$1" in
@@ -40,9 +40,9 @@ while (( $# )); do
   shift
 done
 FIRST="first-a,first-an,first-b,first-bn,first-a2"   # first-a2: the Parakeet Intel GPU redo (runner fix, 11-09)
-log="$K/raw/sittings_run.log"
-leftf="$K/raw/left_cells.txt"
-R="${Z3_PC_ROOT:-C:\\src\\audiozoo}"
+log="$REPO_ROOT/raw/sittings_run.log"
+leftf="$REPO_ROOT/raw/left_cells.txt"
+R="${AUDIO_ZOO_PC_ROOT:-C:\\src\\audiozoo}"
 say() { echo "[$(date '+%F %T %Z')] $*" | tee -a "$log"; }
 last_busy() { bash -c "$PC_FEED_CMD" 2>/dev/null | awk '$3=="BUSY"' | tail -n 1; }
 plan() {  # plan <only> [known] [cells]
@@ -61,7 +61,7 @@ feed_free() {  # feed_free <what>: wait (feed only, at most 60 min) until no oth
       (( i == 1 )) && say "feed stale: $1 waits"; sleep 30; continue
     fi
     b=$(printf '%s\n' "$feed" | awk '$3=="BUSY"' | tail -n 1)
-    if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${Z3_LABEL:-Z3} "* ]]; then
+    if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${AUDIO_ZOO_LABEL:-Z3} "* ]]; then
       (( i == 1 )) && say "another job's timing lock: $1 waits (${b:0:110})"; sleep 30; continue
     fi
     return 0
@@ -70,7 +70,7 @@ feed_free() {  # feed_free <what>: wait (feed only, at most 60 min) until no oth
 }
 push_plans() {  # only the plan files (the runners on the PC stay as they are); no ssh during another job's timing lock
   feed_free "the push" || return 1
-  COPYFILE_DISABLE=1 tar -cf - pc/plans | ssh winpc "tar -xf - -C ${Z3_PC_ROOT_FWD:-C:/src/audiozoo}" && { say "plans pushed"; return 0; }
+  COPYFILE_DISABLE=1 tar -cf - pc/plans | ssh winpc "tar -xf - -C ${AUDIO_ZOO_PC_ROOT_FWD:-C:/src/audiozoo}" && { say "plans pushed"; return 0; }
   say "plans not pushed (ssh / tar failed)"; return 1
 }
 push_code() {  # pc/ and shelf/, then every pc/*.ps1 of the Mac parsed on the PC with the same sha
@@ -101,7 +101,7 @@ EOF
 }
 fits() {  # fits <plan name>: its settle, gate, control rows and first cell end before end_by
   [[ -z "$endby" ]] && return 0
-  python3 - "$K/pc/plans/$1.json" "$endby" <<'PY' | tee -a "$log"
+  python3 - "$REPO_ROOT/pc/plans/$1.json" "$endby" <<'PY' | tee -a "$log"
 import json, sys, datetime as d
 p = json.load(open(sys.argv[1]))
 end = d.datetime.fromisoformat(sys.argv[2])

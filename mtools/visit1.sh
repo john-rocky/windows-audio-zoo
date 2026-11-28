@@ -3,8 +3,8 @@
 # the two clip sets; start the setup and the Hub fetch under the shared yield wrapper. Each pc.sh call reads the lock
 # feed first and refuses during another job's timing.
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
-pcsh="$K/tools/pc.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+pcsh="$REPO_ROOT/tools/pc.sh"
 R='C:\src\audiozoo'
 "$pcsh" ps <<'PS' || exit 1
 "now $(Get-Date -Format o)"

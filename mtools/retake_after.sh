@@ -6,7 +6,7 @@
 #
 #   mtools/retake_after.sh "<what>" [wait min, default 20]
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${PC_FEED_CMD:?set PC_FEED_CMD to the command that prints the PC lock feed (tools/pc.sh header)}"
 what="$1"; waitmin="${2:-20}"
 say() { echo "[$(date '+%F %T %Z')] $*"; }
@@ -21,11 +21,11 @@ else: print(int((d.datetime.now(d.timezone.utc) - d.datetime.strptime(l[0], '%Y-
 t0=$(date +%s); seen=""
 while [[ -z "$seen" ]]; do
   b=$(last_busy)
-  if [[ "$b" == *" BUSY "* && "$b" != *" BUSY none"* && "$b" != *" BUSY ${Z3_LABEL:-Z3} "* ]]; then seen="$b"; say "other lock: $b"; break; fi
+  if [[ "$b" == *" BUSY "* && "$b" != *" BUSY none"* && "$b" != *" BUSY ${AUDIO_ZOO_LABEL:-Z3} "* ]]; then seen="$b"; say "other lock: $b"; break; fi
   (( $(date +%s) - t0 > waitmin * 60 )) && { say "no other lock in $waitmin min"; break; }
   sleep 10
 done
 while (( $(free_for) < 60 )); do sleep 10; done
 say "free 60 s: taking"
-r=$("$K/tools/pc.sh" lock take "$what" 2>&1 | tr -d '\r' | tail -1); say "lock: $r"
+r=$("$REPO_ROOT/tools/pc.sh" lock take "$what" 2>&1 | tr -d '\r' | tail -1); say "lock: $r"
 [[ "$r" == TAKEN* || "$r" == OURS* || "$r" == STALE* ]]

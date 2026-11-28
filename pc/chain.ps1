@@ -359,7 +359,7 @@ function Take-Back([string]$What) {
         if ($t -eq "TIMEOUT") { throw "could not take the lock back" }
         Say $log "settle $SettleSeconds s inside the lock after the take-back"
         Start-Sleep -Seconds $SettleSeconds
-        if ((Pass-LaneGate $log) -eq "PASS") { break }
+        if ((Test-QuietGate $log) -eq "PASS") { break }
         if (Test-NoTimeForTail) { Stop-AtEndBy "a gate that did not open"; return }
         Release-Busy $log; Open-Window 600 $log; Wait-Window 600 $RetakeFreeSec; Close-Window
     }

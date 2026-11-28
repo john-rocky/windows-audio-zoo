@@ -4,11 +4,11 @@
 # timing) until <the sitting's start>"), and beside them the two first-pass chains (each unit waits for its RAM).
 #   mtools/visit4.sh <HH:mm the sittings start>
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
-pcsh="$K/tools/pc.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+pcsh="$REPO_ROOT/tools/pc.sh"
 R='C:\src\audiozoo'
 until="${1:?the sittings start HH:mm}"
-cd "$K" || exit 1
+cd "$REPO_ROOT" || exit 1
 "$pcsh" launch 'pc\steps.ps1' "-List export-ov -KeepUntil $until" 2>&1 | tr -d '\r' | grep -v 'CLIXML\|<Objs' | tail -1
 for s in first-a first-an; do
   "$pcsh" launch 'pc\chain.ps1' "-Plan $R\\pc\\plans\\$s.json -Mode first" 2>&1 | tr -d '\r' | grep -v 'CLIXML\|<Objs' | tail -1

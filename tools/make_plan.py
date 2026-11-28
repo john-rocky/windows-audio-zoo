@@ -17,7 +17,7 @@ import json
 import pathlib
 import sys
 
-K = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 M = r"{ROOT}\models"
 X = r"{ROOT}\exports"
 
@@ -330,7 +330,7 @@ def steps():
                                               "--fixtures", "{FIX}", "--out", r"{ROOT}\refs\qwen3asr-ovpy\fp16-f32.json"],
              venv="ovexport", timeout=40, ram=8),
     ]
-    d = K / "pc" / "steps"
+    d = REPO_ROOT / "pc" / "steps"
     d.mkdir(parents=True, exist_ok=True)
     for name, lst in out.items():
         (d / f"{name}.json").write_text(json.dumps(lst, indent=1) + "\n", encoding="utf-8")
@@ -345,9 +345,9 @@ def writeback_steps(sitting, cell_ids):
                 [r"{ROOT}\pc\writeback.py", "--asr-dir", rf"{M}\OpenVINO__whisper-large-v3-turbo-fp16-ov", "--run-json",
                  rf"{{ROOT}}\runs\{sitting}\{c.replace('/', chr(92))}\run1.json"], venv="ovg", timeout=40, ram=4)
            for c in cell_ids]
-    p = K / "pc" / "steps" / f"writeback-{sitting}.json"
+    p = REPO_ROOT / "pc" / "steps" / f"writeback-{sitting}.json"
     p.write_text(json.dumps(lst, indent=1) + "\n", encoding="utf-8")
-    print(f"{p.relative_to(K)}: {len(cell_ids)} TTS runs")
+    print(f"{p.relative_to(REPO_ROOT)}: {len(cell_ids)} TTS runs")
 
 
 def est_from(sittings, c):
@@ -357,8 +357,8 @@ def est_from(sittings, c):
     if "--langs" in c["args"] or c["cell"].startswith("parakeet/"):
         n_full = 50   # Parakeet: en_us only
     for s in sittings:
-        meta = K / "raw" / s / c["cell"] / "run1.meta.json"
-        run = K / "raw" / s / c["cell"] / "run1.json"
+        meta = REPO_ROOT / "raw" / s / c["cell"] / "run1.meta.json"
+        run = REPO_ROOT / "raw" / s / c["cell"] / "run1.json"
         if not (meta.exists() and run.exists()):
             continue
         m = json.loads(meta.read_text(encoding="utf-8-sig"))
@@ -406,15 +406,15 @@ def main():
     if args.what == "redo":
         src = {}
         for fl in [x for x in args.from_list.split(",") if x]:   # several lists: steps keep the order of --names
-            for st in json.loads((K / "pc" / "steps" / f"{fl}.json").read_text(encoding="utf-8")):
+            for st in json.loads((REPO_ROOT / "pc" / "steps" / f"{fl}.json").read_text(encoding="utf-8")):
                 src.setdefault(st["name"], st)
         names = [n for n in args.names.split(",") if n]
         lst = [src[n] for n in names if n in src]
         if len(lst) != len(names):
             sys.exit(f"not in {args.from_list}: {sorted(set(names) - set(src))}")
-        p = K / "pc" / "steps" / f"{args.out or 'redo-' + args.from_list.split(',')[0]}.json"
+        p = REPO_ROOT / "pc" / "steps" / f"{args.out or 'redo-' + args.from_list.split(',')[0]}.json"
         p.write_text(json.dumps(lst, indent=1) + "\n", encoding="utf-8")
-        print(f"{p.relative_to(K)}: {len(lst)} steps ({', '.join(names)})")
+        print(f"{p.relative_to(REPO_ROOT)}: {len(lst)} steps ({', '.join(names)})")
         return
     if args.what == "writeback":
         writeback_steps(args.sitting, [x for x in args.cells.split(",") if x])
@@ -442,7 +442,7 @@ def main():
         # the control row is the first pass of whisper/ovg-int8-cpu (the same 30 clips): its run time is the control's
         ce = None
         for s_ in srcs:
-            mj = K / "raw" / s_ / "whisper" / "ovg-int8-cpu" / "run1.meta.json"
+            mj = REPO_ROOT / "raw" / s_ / "whisper" / "ovg-int8-cpu" / "run1.meta.json"
             if mj.exists():
                 ce = round(float(json.loads(mj.read_text(encoding="utf-8-sig"))["engine"]["elapsedSeconds"]))
                 break
@@ -474,7 +474,7 @@ def main():
             plan["end_by"] = __import__("datetime").datetime.fromisoformat(args.end_by).isoformat()
         if args.no_windows:
             plan["windows"] = False
-    d = K / "pc" / "plans"
+    d = REPO_ROOT / "pc" / "plans"
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{args.sitting}.json").write_text(json.dumps(plan, indent=1) + "\n", encoding="utf-8")
     tot = sum(u.get("est_sec") or 0 for u in plan["units"])

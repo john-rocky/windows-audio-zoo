@@ -3,10 +3,10 @@
 # and the first pass of the cells on downloaded files: one chain for the CPU / Intel GPU / RTX cells, one beside it for
 # the NPU cells (first mode). Each pc.sh call reads the lock feed first.
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
-pcsh="$K/tools/pc.sh"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+pcsh="$REPO_ROOT/tools/pc.sh"
 R='C:\src\audiozoo'
-cd "$K" || exit 1
+cd "$REPO_ROOT" || exit 1
 python3 tools/make_plan.py first --sitting first-a --group a --devices cpu,igpu,rtx | tail -1
 python3 tools/make_plan.py first --sitting first-an --group a --devices npu | tail -1
 "$pcsh" push | tail -1 || exit 1

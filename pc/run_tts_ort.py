@@ -44,7 +44,7 @@ def main():
         wavdir = pathlib.Path(args.out).parent / "wav"
         wavdir.mkdir(parents=True, exist_ok=True)
         voice = np.fromfile(args.voice_bin, dtype=np.float32).reshape(-1, 1, 256)
-        npz = os.path.join(tempfile.mkdtemp(prefix="z3voice_"), "voices.npz")
+        npz = os.path.join(tempfile.mkdtemp(prefix="kokoro-voices-"), "voices.npz")
         np.savez(npz, af_heart=voice)
         t = time.perf_counter()
         dev = {}

@@ -20,15 +20,15 @@ import pathlib
 import subprocess
 import sys
 
-K = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 GROUPS = {"s1": ("cpu",), "s2": ("igpu", "npu"), "s3": ("rtx",)}
 
 
 def first_ok(sittings):
     ok, bad = {}, {}
     for s in sittings:
-        for rj in sorted((K / "raw" / s).glob("*/*/run1.json")):
-            cell = str(rj.parent.relative_to(K / "raw" / s))
+        for rj in sorted((REPO_ROOT / "raw" / s).glob("*/*/run1.json")):
+            cell = str(rj.parent.relative_to(REPO_ROOT / "raw" / s))
             try:
                 st = json.loads(rj.read_text(encoding="utf-8-sig")).get("status")
             except Exception as e:  # noqa: BLE001
@@ -38,8 +38,8 @@ def first_ok(sittings):
                 bad.pop(cell, None)
             elif cell not in ok:
                 bad[cell] = s
-        for mj in sorted((K / "raw" / s).glob("*/*/run1.meta.json")):   # a run that wrote no runner JSON
-            cell = str(mj.parent.relative_to(K / "raw" / s))
+        for mj in sorted((REPO_ROOT / "raw" / s).glob("*/*/run1.meta.json")):   # a run that wrote no runner JSON
+            cell = str(mj.parent.relative_to(REPO_ROOT / "raw" / s))
             if cell not in ok and not (mj.parent / "run1.json").exists():
                 bad[cell] = s
     return ok, bad
@@ -58,7 +58,7 @@ def main():
     args = ap.parse_args()
     sits = [s for s in args.first.split(",") if s]
     ok, bad = first_ok(sits)
-    sys.path.insert(0, str(K / "tools"))
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
     import make_plan  # noqa: E402
     dev = {c["cell"]: c["device"] for c in make_plan.cells()}
     for c, s in sorted(bad.items()):
@@ -69,7 +69,7 @@ def main():
         if not cells:
             print(f"{name}: no cells")
             continue
-        cmd = [sys.executable, str(K / "tools" / "make_plan.py"), "timed", "--sitting", name, "--cells", ",".join(cells),
+        cmd = [sys.executable, str(REPO_ROOT / "tools" / "make_plan.py"), "timed", "--sitting", name, "--cells", ",".join(cells),
                "--est-from", ",".join(sits)]
         if args.known:
             cmd += ["--known", str(args.known)]

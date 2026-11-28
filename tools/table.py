@@ -8,8 +8,8 @@ notes) is kept as written in RESULTS_AUDIO_WINDOWS.md; only the part between the
 import json
 import pathlib
 
-K = pathlib.Path(__file__).resolve().parents[1]
-OUT = K / "RESULTS_AUDIO_WINDOWS.md"
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = REPO_ROOT / "RESULTS_AUDIO_WINDOWS.md"
 BEGIN, END = "<!-- table:begin -->", "<!-- table:end -->"
 MODEL = {"whisper": "Whisper large-v3-turbo", "qwen3asr": "Qwen3-ASR 1.7B", "granite": "Granite Speech 5.0 2B",
          "parakeet": "Parakeet TDT 0.6B v3", "kokoro": "Kokoro-82M", "distil-large-v3": "Distil-Whisper distil-large-v3"}
@@ -142,9 +142,9 @@ def row_this(d):
 def main():
     rows = []
     for m in ORDER:
-        for p in sorted((K / "results" / m).glob("*.json")):
+        for p in sorted((REPO_ROOT / "results" / m).glob("*.json")):
             rows.append(row_this(jload(p)))
-        for p in sorted((K / "results" / "existing").glob(f"{m}__*.json")):
+        for p in sorted((REPO_ROOT / "results" / "existing").glob(f"{m}__*.json")):
             d = jload(p)
             rows.append([MODEL[m], d["runtime"], d["form"], DEV.get(d["device"], d["device"]), d["set"], d["accuracy_text"],
                          d["line"], d.get("rtf_text", ""), d.get("first_token_ms_text", ""), d.get("memory_text", ""),

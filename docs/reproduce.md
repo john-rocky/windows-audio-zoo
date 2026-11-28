@@ -13,12 +13,12 @@ PC's order gives it.
 `Z3` is this repo's label on the shared PC (its lock text and notes) and in the scripts' environment variables.
 What the walk needs from outside this repo: a command on the Mac that prints the shared PC's lock feed, named in
 `PC_FEED_CMD` (its output is described in `tools/pc.sh`'s header; this repo has no such command). `tools/pc.sh` runs
-it before every connection and refuses without it (`Z3_FORCE=1` skips the read); `tools/sitting.sh` and four
+it before every connection and refuses without it (`AUDIO_ZOO_FORCE=1` skips the read); `tools/sitting.sh` and four
 scripts in `mtools/` (`sittings_run.sh`, `retake_after.sh`, `endby_guard.sh`, `wait_free.sh`) wait on it and stop
-at their start without it. Step 7 scores with a Python that has openai-whisper 20250625 (`Z3_SCORE_PY`).
+at their start without it. Step 7 scores with a Python that has openai-whisper 20250625 (`AUDIO_ZOO_SCORE_PY`).
 
 ```bash
-export Z3_PC_ROOT='C:\src\audiozoo'
+export AUDIO_ZOO_PC_ROOT='C:\src\audiozoo'
 R='C:\src\audiozoo'
 # 1. the two clip sets, rebuilt from their sources and checked clip by clip (tools/fetch_clips.py: numpy, pyarrow,
 #    soundfile, huggingface_hub and ffmpeg on the Mac, about 4.3 GB of downloads), then the scripts, the pinned Hub file
@@ -74,7 +74,7 @@ for s in first-a first-an first-b first-bn; do tools/pc.sh pull "runs/$s" raw; d
 mtools/sittings_run.sh --end-by <ISO time the PC's next booked job starts>
 mtools/sittings_run.sh --left s4 [--own-head] [--no-windows] --end-by <ISO time>
 # 7. the write-back of every timed Kokoro run (untimed), the pull of the sittings' records and of the references,
-#    results/ and the table (Z3_SCORE_PY=<a Python with openai-whisper 20250625>; Z3_SCRUB_NAMES=<account names>:
+#    results/ and the table (AUDIO_ZOO_SCORE_PY=<a Python with openai-whisper 20250625>; AUDIO_ZOO_SCRUB_NAMES=<account names>:
 #    replaced with USER in what was pulled)
 mtools/after_sittings.sh s1,s2,s3,s4      # the sittings that ran
 # 8. the walk's check on the PC: every file a step leaves, each done line, each sitting's runs against its plan

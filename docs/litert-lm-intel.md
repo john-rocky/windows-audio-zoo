@@ -4,7 +4,7 @@ A cell is one combination of model, runtime, form and device. A sitting is one t
 
 Three LiteRT-LM cells had no number after the walk: Qwen3-ASR and Granite Speech on LiteRT-LM's GPU backend on the
 Intel GPU (their runs took the RTX) and Granite Speech on LiteRT-LM's NPU backend (its first pass was stopped by
-hand). They ran again on 11-10 under the label `Z3b` (the PC folder's `label.txt`; `Z3_LABEL=Z3b` for the Mac-side
+hand). They ran again on 11-10 under the label `Z3b` (the PC folder's `label.txt`; `AUDIO_ZOO_LABEL=Z3b` for the Mac-side
 scripts), in a new `C:\src\audiozoo` with the two venvs and the three Hub repos these cells and the control row read
 (`pc/steps/setup-z3b.json`, `pc/steps/fetch-z3b.json`). The NPU cell then turned out to run on the CPU, and so did
 the walk's NPU row of Qwen3-ASR; with a compiler plugin added, Qwen3-ASR's language model ran on the NPU, a new cell
@@ -97,7 +97,7 @@ The commands of 11-10, in order. `pc/plans/z3b-s5.json` and `z3b-s6.json` are th
 rebuilds `results/` from the records.
 
 ```bash
-export Z3_PC_ROOT='C:\src\audiozoo' Z3_LABEL=Z3b
+export AUDIO_ZOO_PC_ROOT='C:\src\audiozoo' AUDIO_ZOO_LABEL=Z3b
 R='C:\src\audiozoo'
 # the clips (step 1), the scripts, and the folder's label
 python3 tools/fetch_clips.py --out clips
@@ -116,7 +116,7 @@ tools/pc.sh launch 'pc\chain.ps1' "-Plan $R\pc\plans\z3b-first-n.json -Mode firs
 tools/pc.sh launch 'pc\chain.ps1' "-Plan $R\pc\plans\z3b-first-g.json -Mode first"
 for s in z3b-probe z3b-first-g z3b-first-n; do tools/pc.sh pull "runs/$s" raw; done
 # the timed sitting (pc/plans/z3b-s5.json: control head and tail against s4's known value 0.26228, one block)
-Z3_LOCK_WHAT="timing: sitting z3b-s5 (control head/tail + Intel GPU 2 cells + Intel NPU Granite, one block) until HH:MM" \
+AUDIO_ZOO_LOCK_WHAT="timing: sitting z3b-s5 (control head/tail + Intel GPU 2 cells + Intel NPU Granite, one block) until HH:MM" \
   tools/sitting.sh z3b-s5
 # the compiler-plugin folders (pc/npu_plugin_dir.py fetches the nightly wheel and checks its sha256), then the probe
 # under one lock that is not a timing (its runs hold over 8 GB)
@@ -136,7 +136,7 @@ tools/pc.sh wait "$R\runs\z3b-first-q\chain.done" "$R\runs\z3b-first-q\chain.log
 tools/pc.sh pull runs/z3b-first-q raw
 tools/pc.sh lock release
 tools/pc.sh push
-Z3_LOCK_WHAT="timing: sitting z3b-s6 (control head/tail + Intel NPU Qwen3-ASR, one block) until HH:MM" \
+AUDIO_ZOO_LOCK_WHAT="timing: sitting z3b-s6 (control head/tail + Intel NPU Qwen3-ASR, one block) until HH:MM" \
   tools/sitting.sh z3b-s6
 # what these steps left on the PC (exit 1 when a file or a done line is missing; raw/walk_check_z3b.txt)
 printf '%s\n' "& '$R\pc\walk_check.ps1' -Z3b -Sittings z3b-probe,z3b-first-g,z3b-first-n,z3b-s5,z3b-npujit,z3b-first-q,z3b-s6; exit \$LASTEXITCODE" | tools/pc.sh ps

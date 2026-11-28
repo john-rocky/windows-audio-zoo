@@ -3,7 +3,7 @@ This zoo's timing lock from the Mac, one SSH call per action (the wait loops run
 
   lock.ps1 -Action take -What "<text>"      waits (5 s reads) until busy.txt is ours: prints TAKEN / OURS / STALE / TIMEOUT
                                             (<text> in the shared PC's form: "timing: <what> until HH:MM")
-  lock.ps1 -Action gate                     the job's quiet gate (zlib Pass-LaneGate): prints PASS / TIMEOUT
+  lock.ps1 -Action gate                     the job's quiet gate (zlib Test-QuietGate): prints PASS / TIMEOUT
   lock.ps1 -Action release [-OpenSec <s>]   removes busy.txt if it is ours: prints RELEASED / NOT-OURS; with -OpenSec,
                                             pcup\window.txt says "Z3 open until <now + s>" (a gap this zoo comes back from)
   lock.ps1 -Action status                   prints the marker, the active\ and yield\ notes
@@ -39,7 +39,7 @@ switch ($Action) {
         if (Test-OursBusy) { Close-Window }
         "$r $(Get-Date -Format o)"
     }
-    "gate" { $r = Pass-LaneGate $log; "$r $(Get-Date -Format o)" }
+    "gate" { $r = Test-QuietGate $log; "$r $(Get-Date -Format o)" }
     "release" {
         if (Test-OursBusy) {
             Release-Busy $log

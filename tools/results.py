@@ -29,17 +29,17 @@ import json
 import pathlib
 import sys
 
-K = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(K / "tools"))
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
 import fleurs_score as FS  # noqa: E402
 
 # the references of the models without one in raw/refs/<model>/ref.json: Qwen3-ASR = transformers fp32
 # (Qwen/Qwen3-ASR-1.7B-hf, the header row names the stack), Granite Speech = its fp32 CPU rows (the S220 scorer's R)
-QREF = K / "raw/refs/qwen3asr-fp32/ref_transformers_official.jsonl"
-GREF = K / "raw/refs/granite-fp32/R_fp32_cpu.jsonl"
+QREF = REPO_ROOT / "raw/refs/qwen3asr-fp32/ref_transformers_official.jsonl"
+GREF = REPO_ROOT / "raw/refs/granite-fp32/R_fp32_cpu.jsonl"
 # the clip lists (tools/fetch_clips.py rebuilds the clips from them)
-S150_META = K / "fixtures/S150.meta.json"
-S220_INDEX = K / "fixtures/S220.clips.json"
+S150_META = REPO_ROOT / "fixtures/S150.meta.json"
+S220_INDEX = REPO_ROOT / "fixtures/S220.clips.json"
 LANGS = ["en_us", "cmn_hans_cn", "ja_jp"]
 RUNTIME = {"ovg": "OpenVINO GenAI 2026.4.1", "genai": "ONNX Runtime GenAI 0.19.0", "litertlm": "LiteRT-LM 0.19.1",
            "ort": "ONNX Runtime 1.31.1"}
@@ -49,7 +49,7 @@ DEVICE = {"cpu": "CPU (Core Ultra 9 386H)", "igpu": "Intel GPU", "rtx": "RTX 508
 def shown(p):
     """A path as a record names it: relative to this repo, else from the home folder (~/...), never absolute."""
     p = pathlib.Path(p).resolve()
-    for base, pre in ((K, ""), (pathlib.Path.home(), "~/")):
+    for base, pre in ((REPO_ROOT, ""), (pathlib.Path.home(), "~/")):
         try:
             return pre + str(p.relative_to(base))
         except ValueError:
@@ -182,7 +182,7 @@ def progress(stdout_path):
 def npu_luids(sitting):
     """The NPU's adapter LUIDs of a sitting, from its chain log's "adapters:" line (pc/chain.ps1 names an adapter whose
     only engine type is Neural "npu?"); LUIDs change at a reboot, so never a fixed value."""
-    log = K / "raw" / sitting / "chain.log"
+    log = REPO_ROOT / "raw" / sitting / "chain.log"
     if not log.exists():
         return []
     for ln in log.read_text(encoding="utf-8-sig", errors="replace").splitlines():
@@ -223,13 +223,13 @@ def latest(runs_dirs, cell):
     tail did not pass (raw/<sitting>/control.json verdict other than PASS, distil-s1c of 11-12) is not a row."""
     timed, first = [], []
     for s in runs_dirs:
-        d = K / "raw" / s / cell
+        d = REPO_ROOT / "raw" / s / cell
         rj, mj = d / "run1.json", d / "run1.meta.json"
         if not mj.exists():
             continue
         m = jload(mj)
         if m.get("mode") == "timed":
-            ctl = K / "raw" / s / "control.json"
+            ctl = REPO_ROOT / "raw" / s / "control.json"
             if not ctl.exists() or not str(jload(ctl).get("verdict") or "").startswith("PASS"):
                 continue
         (timed if m.get("mode") == "timed" else first).append((rj if rj.exists() else None, mj, s, m.get("mode")))
@@ -244,16 +244,16 @@ def latest(runs_dirs, cell):
 def build(args):
     runs = [s for s in args.runs.split(",") if s]
     meta = s150_refs()
-    cells = sorted({p.parent.name and str(p.parent.relative_to(K / "raw" / s)) for s in runs
-                    for p in (K / "raw" / s).glob("*/*/run1.meta.json")} - {""})
+    cells = sorted({p.parent.name and str(p.parent.relative_to(REPO_ROOT / "raw" / s)) for s in runs
+                    for p in (REPO_ROOT / "raw" / s).glob("*/*/run1.meta.json")} - {""})
     cells = [c for c in cells if "/" in c and not c.startswith("control")]
     refs_cache = {}
     first_texts = {}
     for s in runs:
-        for p in (K / "raw" / s).glob("*/*/run1.json"):
+        for p in (REPO_ROOT / "raw" / s).glob("*/*/run1.json"):
             m = (p.with_name("run1.meta.json"))
             if m.exists() and jload(m).get("mode") == "first":
-                c = str(p.parent.relative_to(K / "raw" / s))
+                c = str(p.parent.relative_to(REPO_ROOT / "raw" / s))
                 try:
                     first_texts[c] = {r["id"]: r.get("text") for r in jload(p).get("rows", [])}
                 except Exception:
@@ -283,7 +283,7 @@ def build(args):
                "device_name": DEVICE.get(dev, dev), "set": r.get("argv_set") or (r.get("workload") or {}).get("set"),
                "mode": mode, "sitting": sitting, "run_start": m.get("start"), "run_end": m.get("end"),
                "status": r.get("status"),
-               "record": {"run": str(rj.relative_to(K)) if rj else None, "meta": str(mj.relative_to(K)),
+               "record": {"run": str(rj.relative_to(REPO_ROOT)) if rj else None, "meta": str(mj.relative_to(REPO_ROOT)),
                           "chain_log": f"raw/{sitting}/chain.log"},
                "error": r.get("error"), "versions": r.get("versions"), "load_s": r.get("load_s"),
                "summary": r.get("summary"), "gate": m.get("gate"), "power": m.get("power"), "desktop_locked": m.get("desktopLocked"),
@@ -332,7 +332,7 @@ def build(args):
         if r.get("config_providers") is not None:   # --ep config: the folder's genai_config.json as it is
             doc["config_providers"] = r["config_providers"]
         if mode == "timed":
-            ctl = K / "raw" / sitting / "control.json"
+            ctl = REPO_ROOT / "raw" / sitting / "control.json"
             doc["control"] = jload(ctl) if ctl.exists() else None
         rows = r.get("rows") or []
         if r.get("status") == "OK" and rows:
@@ -355,7 +355,7 @@ def build(args):
             else:
                 acc, _, wbp = score_tts(rj, meta, None)
                 doc["accuracy"] = acc
-                doc["record"]["writeback"] = str(pathlib.Path(wbp).relative_to(K)) if acc else None
+                doc["record"]["writeback"] = str(pathlib.Path(wbp).relative_to(REPO_ROOT)) if acc else None
                 refwb = pathlib.Path(args.refs) / "kokoro" / "ref.writeback.json"
                 if acc and refwb.exists():
                     wb = jload(refwb)["texts"]
@@ -374,7 +374,7 @@ def build(args):
                 ft = first_texts[cell]
                 same = sum(1 for x in rows if x["id"] in ft and ft[x["id"]] == x.get("text"))
                 doc["first_vs_timed_equal"] = f"{same}/{sum(1 for x in rows if x['id'] in ft)}"
-        out = K / "results" / model / f"{cell.split('/', 1)[1]}.json"
+        out = REPO_ROOT / "results" / model / f"{cell.split('/', 1)[1]}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{cell:28s} {mode:5s} {r.get('status')}")
@@ -384,7 +384,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["build", "table"])
     ap.add_argument("--runs", default="")
-    ap.add_argument("--refs", default=str(K / "raw" / "refs"))
+    ap.add_argument("--refs", default=str(REPO_ROOT / "raw" / "refs"))
     args = ap.parse_args()
     if args.what == "build":
         build(args)

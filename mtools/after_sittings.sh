@@ -6,17 +6,17 @@
 #
 #   mtools/after_sittings.sh <sitting>[,<sitting>...]      e.g. s1,s2,s3,s4
 #
-# Z3_SCRUB_NAMES=<name>[,<name>...]: also replace those account names with USER in what was pulled (tools/scrub.py;
+# AUDIO_ZOO_SCRUB_NAMES=<name>[,<name>...]: also replace those account names with USER in what was pulled (tools/scrub.py;
 # the names stay out of this file). Log: raw/after_sittings.log. Exit 1 when a step list failed or a pull was refused.
 set -uo pipefail
-K="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$K"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO_ROOT"
 [[ $# -ge 1 ]] || { sed -n 2,10p "$0"; exit 2; }
 sits="$1"
 FIRST="first-a,first-an,first-b,first-bn,first-a2"
-R="${Z3_PC_ROOT:-C:\\src\\audiozoo}"
-PY="${Z3_SCORE_PY:-$HOME/venvs/z3score/bin/python}"   # tools/results.py: the scorers' normalizers
-log="$K/raw/after_sittings.log"
+R="${AUDIO_ZOO_PC_ROOT:-C:\\src\\audiozoo}"
+PY="${AUDIO_ZOO_SCORE_PY:-python3}"   # tools/results.py: the scorers' normalizers
+log="$REPO_ROOT/raw/after_sittings.log"
 say() { echo "[$(date '+%F %T %Z')] $*" | tee -a "$log"; }
 rc=0
 
@@ -59,8 +59,8 @@ for s in ${sits//,/ }; do
   if tools/pc.sh pull "runs/$s" raw 2>>"$log"; then say "pulled runs\\$s -> raw/$s"; else say "pull of runs\\$s refused or failed"; rc=1; fi
 done
 if tools/pc.sh pull refs raw 2>>"$log"; then say "pulled refs -> raw/refs"; else say "pull of refs refused or failed"; rc=1; fi
-if [[ -n "${Z3_SCRUB_NAMES:-}" ]]; then
-  python3 tools/scrub.py --names "$Z3_SCRUB_NAMES" raw 2>&1 | tail -n 1 | tee -a "$log"
+if [[ -n "${AUDIO_ZOO_SCRUB_NAMES:-}" ]]; then
+  python3 tools/scrub.py --names "$AUDIO_ZOO_SCRUB_NAMES" raw 2>&1 | tail -n 1 | tee -a "$log"
 fi
 
 "$PY" tools/results.py build --runs "$FIRST,$sits" 2>&1 | tail -n 3 | tee -a "$log"
