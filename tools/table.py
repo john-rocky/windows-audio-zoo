@@ -59,7 +59,7 @@ def mem_text(d):
     out = f"{ws / 2**30:.1f}" if ws else ""
     g = e.get("gpuMiBPeak") or {}
     # the adapter that held the most (an Intel GPU run also opens the RTX for a few MiB while it picks its adapter,
-    # Z3b 11-10: RTX 13 MiB dedicated beside 2235 MiB shared on the Intel GPU)
+    # in the follow-up runs of 11-10: RTX 13 MiB dedicated beside 2235 MiB shared on the Intel GPU)
     ads = [(v.get("dedicated", 0) + v.get("shared", 0), v.get("dedicated", 0), v.get("shared", 0))
            for v in g.values() if isinstance(v, dict)]
     if ads and max(ads)[0] > 0:

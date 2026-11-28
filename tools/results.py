@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Z3 results: every cell's run scored against its model's reference, one JSON per cell under results/, and the
+"""This zoo's results: every cell's run scored against its model's reference, one JSON per cell under results/, and the
 table RESULTS_AUDIO_WINDOWS.md. Needs a Python with openai-whisper 20250625 (the S220 scorer's normalizers); reads
 only this repo (fixtures/, raw/).
 
@@ -293,7 +293,7 @@ def build(args):
         if r.get("progress"):
             doc["progress"] = r["progress"]
         # LiteRT-LM's GPU log names its adapter (environment.cc "Selected adapter: ..."). Found 11-10: every Intel GPU run
-        # of LiteRT-LM 0.19.1 in Z3 (first-a, s4) took the RTX: pc/run_asr_litertlm.py wrote GpuPreference=1 under the
+        # of LiteRT-LM 0.19.1 in the walk (first-a, s4) took the RTX: pc/run_asr_litertlm.py wrote GpuPreference=1 under the
         # interpreter's junction-resolved path (os.path.realpath), not the path its process ran by (README, 11-10)
         err_log = mj.with_name("run1.stderr.txt")
         if err_log.exists():

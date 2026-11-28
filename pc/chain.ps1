@@ -10,26 +10,26 @@ A unit = one engine process of one cell (PLAN section 2: load, one untimed warm-
 The chain adds "--out <run dir>\run<k>.json" to every unit's arguments.
 
 -Mode first: one run per unit, no lock, active\Z3-<sitting>.txt says what runs; a unit that fails still writes its JSON.
-  While another lane holds busy.txt nothing starts; a run in flight is killed when another lane's lock appears (its
+  While another job holds busy.txt nothing starts; a run in flight is killed when another job's lock appears (its
   files removed; not suspended: a suspended process keeps its RAM) and runs again once the lock has been free 60 s.
--Mode timed: under the Z3 lock that the Mac took and gated before starting this (tools/sitting.sh). Before each run,
+-Mode timed: under this zoo's lock that the Mac took and gated before starting this (tools/sitting.sh). Before each run,
   the bench job's per-run quiet gate (zlib Wait-RunQuiet). The control rows (PLAN section 3):
   the plan's control-warm unit (not counted), control-head, the cells, control-tail. The known
   value is the plan's control_known_rtf, or (first sitting) the median of the head's runs when they agree within 5 %;
   a head off the known value by more than 5 % stops the sitting before any cell; the tail's verdict goes to
-  runs\<sitting>\control.json. Duty: before a run, while another lane waits and the lock has been held 30 min or the
+  runs\<sitting>\control.json. Duty: before a run, while another job waits and the lock has been held 30 min or the
   run would end past 30 min of the hold, the lock is released for 16.5 min (window.txt), taken again once the other
-  lane's lock has been gone 60 s, settled -SettleSeconds (180 s) and gated again. The lock's text says until when the
-  run is expected. The sitting also settles 180 s inside the lock before control-warm (the queue's rule, line 5).
+  job's lock has been gone 60 s, settled -SettleSeconds (180 s) and gated again. The lock's text says until when the
+  run is expected. The sitting also settles 180 s inside the lock before control-warm.
   Every timed run but the sitting's first starts -BetweenRunsSeconds (20 s) after the run before it; the control
   tail starts -TailIdleSeconds (150 s) after the last cell.
   Slots (no window.txt): the plan's slots [{ who, release_at, give_up_at }] (a fixed slot: a run that would end past
   release_at - 60 s does not start; the lock is held idle to release_at), and runs\slot_now.txt ("<who> <give up min>",
   written from the Mac: a run in flight gets 8 min to end, then is stopped and run again after the
-  slot). At a slot the lock is released, the other lane's lock waited for (until give_up) and for its return (free
+  slot). At a slot the lock is released, the other job's lock waited for (until give_up) and for its return (free
   60 s), then taken back, settled 180 s and gated.
-  end_by (the plan's ISO time): the PC's order gives the lock to another lane then (11-09: another lane at 21:07, other lanes'
-  timings after it). A cell whose runs, a possible duty gap and the control tail would not end before it is not
+  end_by (the plan's ISO time): the PC's order gives the lock to another job then.
+  A cell whose runs, a possible duty gap and the control tail would not end before it is not
   started, nor any cell after it; they go to control.json as left_cells (a later sitting runs them) and the tail runs.
   A plan with windows false (tools/make_plan.py --no-windows: the PC's order gives the sitting one block to end_by)
   opens no duty window at all; a slot_now.txt request still applies.
@@ -46,7 +46,7 @@ param(
     [Parameter(Mandatory = $true)][ValidateSet("first", "timed")][string]$Mode,
     [int]$BetweenRunsSeconds = 20,
     [int]$HoldAtEndMin = 20,
-    # the PC's rule (11-09): a timing right after another lane's heavy lock waits 180 s inside the lock
+    # the PC's rule (11-09): a timing right after another job's heavy lock waits 180 s inside the lock
     # before its control (no wait: +54 % / +30 %; 180 s: within +4.7 %). Here: before control-warm and after every take-back.
     [int]$SettleSeconds = 180,
     # the idle before the control tail (11-12): a control right after a CPU-heavy cell reads slow (distil-s1c: +7.4 %,
@@ -97,10 +97,10 @@ $luids = Get-LuidKinds
 Write-JsonFile (Join-Path $out "luids.json") $luids
 Say $log "adapters: $(($luids.Keys | ForEach-Object { "$_=$($luids[$_].kind)" }) -join ', ')"
 
-# What a first-pass cell gives way to: every other lane's lock on a GPU; on the NPU or the CPU only a timing lock
+# What a first-pass cell gives way to: every other job's lock on a GPU; on the NPU or the CPU only a timing lock
 $script:CellOffGpu = $false
-# first mode: any other lane's lock stops the run (killed, not suspended: a suspended process keeps its RAM, the shared
-# PC's rule; 11-09 13:00 another lane's gate waited on 8.6 GB held by suspended Z3 processes); it runs again from its start
+# first mode: any other job's lock stops the run (killed, not suspended: a suspended process keeps its RAM, the shared
+# PC's rule); it runs again from its start
 function Test-CellYield { return (Test-OtherBusy) }
 function Stop-EngineTree([int]$EnginePid) {
     $ErrorActionPreference = "Continue"
@@ -115,7 +115,7 @@ function Read-SlotNow {
 }
 
 # One engine process under a 0.5 s poll: its peak working set, its GPU memory per adapter every 2 s, the NVIDIA line
-# every 5 s; killed with its tree after the unit's timeout. First mode: yields to another lane's lock (stopped, or
+# every 5 s; killed with its tree after the unit's timeout. First mode: yields to another job's lock (stopped, or
 # suspended when $SuspendOnYield). Timed mode: a slot_now.txt request gives the run 8 min, then stops it (yielded).
 function Invoke-Engine([string]$Exe, [string[]]$ArgList, [string]$Base, [int]$TimeoutMin, [bool]$YieldCheck = $false, [bool]$SuspendOnYield = $false) {
     $quoted = @($ArgList | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } })
@@ -156,7 +156,7 @@ function Invoke-Engine([string]$Exe, [string[]]$ArgList, [string]$Base, [int]$Ti
         if ($YieldCheck -and (Test-CellYield)) {
             if ($SuspendOnYield) {
                 $hs = Suspend-Tree $proc.Id; $s0 = Get-Date
-                Say $log "$Base suspended ($($hs.Count) processes) while another lane holds busy.txt ($((Read-Busy).Text))"
+                Say $log "$Base suspended ($($hs.Count) processes) while another job holds busy.txt ($((Read-Busy).Text))"
                 do {
                     while (Test-CellYield) { Start-Sleep -Seconds 15 }
                     if ($script:CellRamWant -gt 0) { [void](Wait-FreeRam $script:CellRamWant $log "$Base resume") }
@@ -193,14 +193,14 @@ function Expand-Arg([string]$a, [string]$RunDir) {
 # preference (HKCU\Software\Microsoft\DirectX\UserGpuPreferences, value name = the exe's full path, "GpuPreference=N;")
 # written for the venv's launcher and for the interpreter it starts, BEFORE the engine process starts, and removed
 # after it ends (the way an earlier LiteRT-LM job on this PC pointed its exe at a GPU; 11-10). LiteRT-LM 0.19.1's
-# Python API has no device choice. Z3's runner (pc\run_asr_litertlm.py --gpu-pref) wrote the value under the junction's
-# target (os.path.realpath) and every Intel GPU run of Z3 took the RTX; under the path the process runs by (uv's
+# Python API has no device choice. The walk's runner (pc\run_asr_litertlm.py --gpu-pref) wrote the value under the junction's
+# target (os.path.realpath) and every Intel GPU run of the walk took the RTX; under the path the process runs by (uv's
 # junction) it reached the Intel GPU, written before the start or inside the process (raw\z3b-probe). The run's meta
 # records what was written and read back, and the "Selected adapter:" line of its log.
 $GpuPrefSubKey = "Software\Microsoft\DirectX\UserGpuPreferences"
 # Names "image" (default): the launcher and the interpreter as pyvenv.cfg's home names it, through uv's minor-version
 # junction (...\cpython-3.12-...\python.exe: the image path Windows reports for the engine process, read 11-10);
-# "real": the launcher and the junction's target (...\cpython-3.12.16-...\python.exe, the name Z3's runner wrote);
+# "real": the launcher and the junction's target (...\cpython-3.12.16-...\python.exe, the name the walk's runner wrote);
 # "all": both.
 function Get-VenvExes([string]$Venv, [string]$NameForm = "image") {
     $launcher = Join-Path $Root ".venv-$Venv\Scripts\python.exe"
@@ -304,7 +304,7 @@ function Run-Unit($u, [int]$k) {
         }
         $meta = Run-Once $u $k $base
         if (-not $meta.engine.yielded) { break }
-        Say $log "$($u.cell) run $k stopped (another lane's lock or a slot); its files removed, run again after it"
+        Say $log "$($u.cell) run $k stopped (another job's lock or a slot); its files removed, run again after it"
         Remove-Item "$base.json", "$base.stdout.txt", "$base.stderr.txt" -ErrorAction SilentlyContinue
         Remove-Item (Join-Path $dir "wav") -Recurse -Force -ErrorAction SilentlyContinue
         if ($Mode -eq "timed") { Invoke-Slot "unit $($u.cell) run $k" }
@@ -334,7 +334,7 @@ function Get-RunEstSec($u) {
     return 0
 }
 # end_by and a take-back (11-09): the free minute, the settle, the gate and the tail row must still end before end_by.
-# Otherwise the sitting ends where it is (no take-back, no tail row): another lane's long block in a window, or a gate
+# Otherwise the sitting ends where it is (no take-back, no tail row): another job's long block in a window, or a gate
 # that does not open, never carries the take-back into a fixed slot after end_by.
 function Test-NoTimeForTail {
     if (-not $EndBy) { return $false }
@@ -366,7 +366,7 @@ function Take-Back([string]$What) {
     $script:held = Get-Date
     $script:runsSinceTake = 0
 }
-# A slot: release without window.txt, the other lane's lock comes (until $GiveUp) and goes (free $RetakeFreeSec s in a
+# A slot: release without window.txt, the other job's lock comes (until $GiveUp) and goes (free $RetakeFreeSec s in a
 # row), then take back, settle, gate
 function Hold-Slot([string]$Who, [datetime]$GiveUp) {
     Close-Window
@@ -430,14 +430,14 @@ function Invoke-Duty([string]$What, $u) {
     }
     if ($why -and $u.role -eq "control-tail") {
         # The tail row closes the sitting (a few minutes, then the lock goes back for good): no window before it. It then
-        # runs right after the last cell, as a control should, and no take-back after another lane's block can push it
-        # past end_by into a fixed slot (11-09: two other lanes from 21:07).
+        # runs right after the last cell, as a control should, and no take-back after another job's block can push it
+        # past end_by into a fixed slot.
         Say $log "duty: $why, others waiting ($($others -join ', ')): no window before the control tail, the lock goes back after it"
         $why = ""
     }
     if ($why -and $p.windows -eq $false) {
         # One block (the plan's windows false, tools/make_plan.py --no-windows): the PC's order gives this sitting the lock
-        # to end_by in one piece (the night of 11-09/10), so another lane's note opens no window.
+        # to end_by in one piece (the night of 11-09/10), so another job's note opens no window.
         Say $log "duty: $why, others waiting ($($others -join ', ')): no window (the plan: one block to end_by)"
         $why = ""
     }
@@ -457,7 +457,7 @@ function Invoke-Duty([string]$What, $u) {
     Touch-Busy "timing: sitting $sit$block $What$until"
 }
 
-# A cell left for a later sitting (end_by): its runs, the control tail, a duty gap when another lane waits (none in a
+# A cell left for a later sitting (end_by): its runs, the control tail, a duty gap when another job waits (none in a
 # one-block plan), and 4 min
 # would not end before end_by. Once one cell is left, every cell after it is too (the plan's order is kept).
 function Test-PastEndBy($u, [int]$Runs) {
@@ -513,7 +513,7 @@ function Check-Control($u) {
 
 $status = "OK"
 try {
-    if ($Mode -eq "timed" -and -not (Test-OursBusy)) { throw "mode timed needs the Z3 lock (tools/sitting.sh takes it and gates first)" }
+    if ($Mode -eq "timed" -and -not (Test-OursBusy)) { throw "mode timed needs this zoo's lock (tools/sitting.sh takes it and gates first)" }
     if ($Mode -eq "timed") {
         Touch-Busy "timing: sitting $sit settles $SettleSeconds s before its control rows"
         Say $log "settle $SettleSeconds s inside the lock before the control rows"

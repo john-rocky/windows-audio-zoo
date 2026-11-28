@@ -1,7 +1,7 @@
-# Shared helpers of the Z3 scripts on the PC (dot-source: . "$PSScriptRoot\zlib.ps1"). Windows PowerShell 5.1.
+# Shared helpers of this zoo's scripts on the PC (dot-source: . "$PSScriptRoot\zlib.ps1"). Windows PowerShell 5.1.
 # The shared-PC rules these follow (agreed by the projects that share this PC): busy.txt is the timing lock
-# (CreateNew, one owner), a lane's presence note for untimed work is active\<lane>.txt, a lane that times gates on a
-# quiet host first, releases the lock for 16.5 min after 30 min while other lanes wait (pcup\window.txt says until
+# (CreateNew, one owner), a job's presence note for untimed work is active\<job>.txt, a job that times gates on a
+# quiet host first, releases the lock for 16.5 min after 30 min while other jobs wait (pcup\window.txt says until
 # when), and reads no WMI in loops where it can.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot          # C:\src\audiozoo (pc\ sits in it)
@@ -43,9 +43,9 @@ function Read-Busy {
 }
 function Test-OursBusy { $b = Read-Busy; return [bool]($b -and $b.Text.StartsWith("$Label ")) }
 
-# One try: TAKEN (created), OURS (rewritten), STALE (another lane's marker 120 min or older, taken over), or the other
-# lane's text (busy).
-# The marker's text (the shared PC's form, queue line 5): the lane first, then "timing: <what> until HH:MM" or
+# One try: TAKEN (created), OURS (rewritten), STALE (another job's marker 120 min or older, taken over), or the other
+# job's text (busy).
+# The marker's text (the shared PC's form): the job first, then "timing: <what> until HH:MM" or
 # "<what> (not a timing) until HH:MM", then the time it was written
 function Try-TakeBusy([string]$What) {
     $line = "$Label $What $(Get-Date -Format o)"
@@ -62,9 +62,9 @@ function Try-TakeBusy([string]$What) {
         return "TAKEN"
     } catch { return "BUSY (lost the race)" }
 }
-# Wait (5 s reads, the lock's gaps between other lanes' units can be a second) until the lock is ours. Another lane's
-# marker must stay absent for $SettleSec before we take it: a lane that runs units back to back drops it for ~1 s, and
-# a lane that gave it back reads its own files in that minute (60 s, the shared PC's form of 2026-11-09).
+# Wait (5 s reads, the lock's gaps between other jobs' units can be a second) until the lock is ours. Another job's
+# marker must stay absent for $SettleSec before we take it: a job that runs units back to back drops it for ~1 s, and
+# a job that gave it back reads its own files in that minute (60 s, the shared PC's form of 2026-11-09).
 function Take-Busy([string]$What, [string]$Log, [int]$SettleSec = 60, [int]$MaxHours = 12) {
     $deadline = (Get-Date).AddHours($MaxHours)
     $last = ""
@@ -76,7 +76,7 @@ function Take-Busy([string]$What, [string]$Log, [int]$SettleSec = 60, [int]$MaxH
             continue
         }
         if (-not $b -and $last) {
-            # it was another lane's a moment ago: it must stay free for $SettleSec
+            # it was another job's a moment ago: it must stay free for $SettleSec
             $free = $true
             for ($i = 0; $i -lt $SettleSec; $i += 5) { Start-Sleep -Seconds 5; $c = Read-Busy; if ($c -and -not $c.Text.StartsWith("$Label ")) { $free = $false; break } }
             if (-not $free) { continue }
@@ -88,8 +88,8 @@ function Take-Busy([string]$What, [string]$Log, [int]$SettleSec = 60, [int]$MaxH
     return "TIMEOUT"
 }
 # The lock for a block that is not a timing (a step over 8 GB): taken only after busy.txt has been free $FreeSec in a
-# row, whatever this call saw before (11-09 12:57: a step that yield_run had held suspended took it 9 s after another
-# lane gave it back, ahead of the next lane's timing; the next lane takes within 45 s of a release)
+# row, whatever this call saw before
+# (the next job takes within 45 s of a release)
 function Take-BusyAfterFree([string]$What, [string]$Log, [int]$FreeSec = 60, [int]$MaxHours = 12) {
     $deadline = (Get-Date).AddHours($MaxHours)
     $freeSince = $null; $last = ""
@@ -112,11 +112,11 @@ function Take-BusyAfterFree([string]$What, [string]$Log, [int]$FreeSec = 60, [in
     }
     return "TIMEOUT"
 }
-# Untimed work waits while another lane holds the lock, and starts again only after busy.txt has been free $FreeSec in
-# a row (the next lane in the order takes within 45 s of a release)
+# Untimed work waits while another job holds the lock, and starts again only after busy.txt has been free $FreeSec in
+# a row (the next job in the order takes within 45 s of a release)
 function Wait-OthersGone([string]$Log, [string]$What, [int]$FreeSec = 60) {
     if (-not (Test-OtherBusy)) { return }
-    Say $Log "$What`: another lane holds the lock ($((Read-Busy).Text)): waiting"
+    Say $Log "$What`: another job holds the lock ($((Read-Busy).Text)): waiting"
     $freeSince = $null
     while ($true) {
         if (Test-OtherBusy) { $freeSince = $null }
@@ -126,17 +126,17 @@ function Wait-OthersGone([string]$Log, [string]$What, [int]$FreeSec = 60) {
     }
     Say $Log "$What`: the lock has been free $FreeSec s: going on"
 }
-# Another lane holds the lock now (its marker is younger than 120 min)
+# Another job holds the lock now (its marker is younger than 120 min)
 function Test-OtherBusy { $b = Read-Busy; return [bool]($b -and -not $b.Text.StartsWith("$Label ") -and $b.AgeMin -lt 120) }
-# A lock its lane marks "not a timing" (a short check on the RTX): first-pass work that stays off the GPU goes on under it
+# A lock its job marks "not a timing" (a short check on the RTX): first-pass work that stays off the GPU goes on under it
 function Test-OtherTiming { $b = Read-Busy; return [bool]($b -and -not $b.Text.StartsWith("$Label ") -and $b.AgeMin -lt 120 -and $b.Text -notmatch "not a timing") }
 function Touch-Busy([string]$What) { if (Test-OursBusy) { Write-Utf8 $Busy "$Label $What $(Get-Date -Format o)" } }
 function Release-Busy([string]$Log) {
     if (Test-OursBusy) { Remove-Item $Busy -Force; if ($Log) { Say $Log "lock released" } }
 }
 # The window of a gap: while the lock is off for a duty gap (or a gate retry), pcup\window.txt says "Z3 open until
-# <ISO time>"; a pausable lane starts a step over 8 GB only when it fits in the window's rest (2026-11-08:
-# a 16.5 GB export started 3.5 min before a gap's end was suspended at the retake and its RAM shut that lane's gate).
+# <ISO time>"; a pausable job starts a step over 8 GB only when it
+# fits in the window's rest.
 $Window = Join-Path $Pcup "window.txt"
 function Open-Window([int]$Seconds, [string]$Log) {
     $until = (Get-Date).AddSeconds($Seconds).ToString("o")
@@ -146,8 +146,8 @@ function Open-Window([int]$Seconds, [string]$Log) {
 function Close-Window {
     try { if ((Test-Path $Window) -and ([IO.File]::ReadAllText($Window)).StartsWith("$Label ")) { Remove-Item $Window -Force } } catch { }
 }
-# Sit out a window with the lock read every 5 s: a lane that gives the lock back shortly before the window ends still
-# gets its $FreeSec (60 s) before Z3 takes it again (Take-Busy settles only after a marker it saw itself).
+# Sit out a window with the lock read every 5 s: a job that gives the lock back shortly before the window ends still
+# gets its $FreeSec (60 s) before this zoo takes it again (Take-Busy settles only after a marker it saw itself).
 function Wait-Window([int]$Seconds, [int]$FreeSec = 60) {
     $end = (Get-Date).AddSeconds($Seconds)
     $seenAt = $null
@@ -158,9 +158,9 @@ function Wait-Window([int]$Seconds, [int]$FreeSec = 60) {
         if ($rest -gt 0) { Start-Sleep -Seconds ([int][math]::Ceiling($rest)) }
     }
 }
-# Other lanes waiting on this PC: yield\*.txt (a job under the yield wrapper; counts for as long as it exists) or an
-# active\*.txt note other than ours written in the last 120 min (the queue's rule: a waiting lane's PC-side watcher
-# rewrites its note every 50-60 min, a note not rewritten is gone after 2 hours; a lane that forgot its note at its
+# Other jobs waiting on this PC: yield\*.txt (a job under the yield wrapper; counts for as long as it exists) or an
+# active\*.txt note other than ours written in the last 120 min (a waiting job's PC-side watcher
+# rewrites its note every 50-60 min, a note not rewritten is gone after 2 hours; a job that forgot its note at its
 # return would otherwise get a window every 30 min for nobody).
 function Get-OthersWaiting {
     $noteSince = (Get-Date).AddMinutes(-120)
@@ -210,7 +210,7 @@ function Get-OsBuild {
     try { $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; return "$($cv.CurrentBuild).$($cv.UBR)" } catch { return "" }
 }
 # The power mode a run ran under (every timing records it): MSI Center's User Scenario Mode (on this PC 2 =
-# Balanced, 1 = Extreme Performance, as the lanes that switched it on 11-09 read them) and the Windows power overlay on
+# Balanced, 1 = Extreme Performance) and the Windows power overlay on
 # AC and on battery (00000000-0000-0000-0000-000000000000 = the default; MSI's Extreme set ded574b5-... = best
 # performance), and whether the PC runs on AC (Win32_Battery status 2).
 function Get-PowerMode {
@@ -242,7 +242,7 @@ function Get-HostEnv {
     return $e
 }
 # Suspend / resume a process tree (the shared PC's yield_run.ps1 does the same): a first-pass NPU engine is CPU-bound
-# while it compiles and holds no GPU memory, so it waits out another lane's lock suspended instead of being killed
+# while it compiles and holds no GPU memory, so it waits out another job's lock suspended instead of being killed
 Add-Type -Namespace Z3 -Name Native -MemberDefinition @"
 [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr handle);
 [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr handle);
@@ -275,7 +275,7 @@ function Resume-Tree($H) {
     return $n
 }
 function Get-AvailGB { [math]::Round((New-Object Microsoft.VisualBasic.Devices.ComputerInfo).AvailablePhysicalMemory / 1GB, 1) }
-# The shared PC's RAM rule (queue, 11-07 23:10: when a lock falls, every lane's suspended job comes back at once): a step
+# The shared PC's RAM rule (when a lock falls, every job's suspended work comes back at once): a step
 # over 8 GB looks at free RAM before it starts and before it resumes from a suspend, and waits while it is short.
 function Wait-FreeRam([double]$WantGB, [string]$Log, [string]$What, [int]$MaxHours = 6) {
     if ((Get-AvailGB) -ge $WantGB) { return $true }
@@ -294,7 +294,7 @@ function Get-GpuEnginePercent {
     } catch { return $null }
 }
 
-# The lane's gate after taking the lock: three 5 s windows in a row with CPU under 15 %, no RTX memory in use and the
+# The job's gate after taking the lock: three 5 s windows in a row with CPU under 15 %, no RTX memory in use and the
 # build tools under 200 ms; at most $MaxMin minutes. Returns PASS or TIMEOUT and the readings.
 function Pass-LaneGate([string]$Log, [int]$MaxMin = 10) {
     $deadline = (Get-Date).AddMinutes($MaxMin)
@@ -328,7 +328,7 @@ function Get-RamHolders([int]$Top = 3) {
 # memory under 800 MiB, and for an Intel GPU run the GPU engines under 10 %; at most 30 min. Also available RAM of at
 # least $RamNeedGB (the plan's per-cell need: the package's bytes x 1.2 + 2 GB, so the run does not page).
 # RAM short for $RamMaxMin minutes in a row returns quietGate "ram-short" (the chain stops the sitting): waiting longer
-# under our own lock frees nothing when the holder is another lane's process that waits for that lock (2026-11-08).
+# under our own lock frees nothing when the holder is another job's process that waits for that lock.
 function Wait-RunQuiet([string]$Log, [switch]$Engines, [int]$MaxMin = 30, [double]$RamNeedGB = 8, [int]$RamMaxMin = 10) {
     $deadline = (Get-Date).AddMinutes($MaxMin)
     $last = ""

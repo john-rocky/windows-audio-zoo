@@ -1,4 +1,4 @@
-"""Shared parts of the Z3 runners (one engine process per cell; pc/chain.ps1 starts it and watches the pid it prints).
+"""Shared parts of this zoo's runners (one engine process per cell; pc/chain.ps1 starts it and watches the pid it prints).
 
 Clip sets (fixtures/, rebuilt by tools/fetch_clips.py), read from <fixtures>:
   S150  fleurs/<config>/<id>.wav + meta.json      FLEURS test en_us / cmn_hans_cn / ja_jp, 50 each (the set of earlier Qwen3-ASR work)

@@ -1,8 +1,8 @@
 #!/bin/bash
-# One timed Z3 sitting on the PC, from the Mac:
+# One timed sitting of this zoo on the PC, from the Mac:
 #   1. wait on the Mac (the lock feed: PC_FEED_CMD, as in tools/pc.sh; every 10 s, no ssh) until busy.txt
 #      has been free for 60 s in a row
-#   2. the Z3 lock ("Z3 timing: sitting <plan> ... until HH:MM") and the quiet gate (3 x 5 s under 15 % CPU,
+#   2. this zoo's lock ("Z3 timing: sitting <plan> ... until HH:MM") and the quiet gate (3 x 5 s under 15 % CPU,
 #      RTX empty, build tools quiet; at most 10 min, else the lock goes back and the sitting waits 10 min)
 #   3. pc/chain.ps1 -Mode timed on the plan, detached: control-warm, control-head (stops the sitting when off the known
 #      value by more than 5 %), the cells, control-tail; duty gaps and slots inside. This side waits in one long
@@ -51,7 +51,7 @@ free_for() {  # seconds busy.txt has been free in the feed, 0 when held (or the 
   echo $(( $(date +%s) - $(epoch_of "$ts") ))
 }
 
-ours_now() {  # the feed's lock is Z3's own (the first-pass block of Z3's slot runs right before the sitting)
+ours_now() {  # the feed's lock is this zoo's own (the first-pass block of this zoo's slot runs right before the sitting)
   bash -c "$PC_FEED_CMD" 2>/dev/null | awk '$3=="BUSY"' | tail -n 1 | grep -q " BUSY ${Z3_LABEL:-Z3} "
 }
 

@@ -162,9 +162,9 @@ def cells():
             c.append(cell(f"{fam}/litertlm-{dev}", "litertlm", "run_asr_litertlm.py", a, cset, dev, 7,
                           probe=(dev == "npu"), timeout=45 if dev == "cpu" else 30))
             if pref == 1:
-                # Z3b (11-10): the Intel GPU through the chain, which writes GpuPreference=1 for the venv's exes before
-                # the engine process starts (pc/chain.ps1 "gpu_pref"); Z3's runner (--gpu-pref) wrote it under the
-                # junction's target (os.path.realpath) and every such run of Z3 took the RTX
+                # The follow-up runs of 11-10: the Intel GPU through the chain, which writes GpuPreference=1 for the venv's exes before
+                # the engine process starts (pc/chain.ps1 "gpu_pref"); the walk's runner (--gpu-pref) wrote it under the
+                # junction's target (os.path.realpath) and every such run of the walk took the RTX
                 c[-1]["gpu_pref"] = 1
     # Parakeet TDT 0.6B v3 (en_us)
     px = rf"{M}\istupakov__parakeet-tdt-0.6b-v3-onnx"
@@ -390,7 +390,7 @@ def main():
     ap.add_argument("--slots", default="", help="JSON list of {who, release_at, give_up_at}")
     ap.add_argument("--end-by", default="", help="timed: ISO time no cell may run past (pc/chain.ps1 leaves the rest)")
     ap.add_argument("--first-n", type=int, default=10,
-                    help="first: clips per language (0 = every clip of the set; Z3b's full first pass of one cell)")
+                    help="first: clips per language (0 = every clip of the set; the full first pass of one cell in the follow-up runs of 11-10)")
     ap.add_argument("--timeout-min", type=int, default=0, help="first / timed: every cell unit's time limit (minutes)")
     ap.add_argument("--no-windows", action="store_true",
                     help="timed: one block to end_by (pc/chain.ps1 opens no duty window for other jobs' notes)")

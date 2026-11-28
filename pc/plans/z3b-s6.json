@@ -2,7 +2,7 @@
   "sitting": "z3b-s6",
   "made": "2026-11-10T13:49:03+09:00",
   "mode": "timed",
-  "note": "Z3b: the timed sitting of Qwen3-ASR 1.7B x LiteRT-LM 0.19.1 on the Intel NPU through the Intel OpenVINO compiler plugin of ai-edge-litert-nightly 2.4.0.dev20261024 beside LiteRT-LM own dispatch library (npujit\\p1); one block, no duty window (the PC order of 11-10); control head and tail against the known value of s4 (0.26228, the same power mode).",
+  "note": "The timed sitting of Qwen3-ASR 1.7B x LiteRT-LM 0.19.1 on the Intel NPU through the Intel OpenVINO compiler plugin of ai-edge-litert-nightly 2.4.0.dev20261024 beside LiteRT-LM own dispatch library (npujit\\p1); one block, no duty window (the PC order of 11-10); control head and tail against the known value of s4 (0.26228, the same power mode).",
   "units": [
     {
       "cell": "control-warm",

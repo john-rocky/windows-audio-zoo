@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pin every Hub file the Z3 cells download: repo, revision (pinned below, read from the Hub API on 2026-11-09), path, size,
+"""Pin every Hub file this zoo's cells download: repo, revision (pinned below, read from the Hub API on 2026-11-09), path, size,
 sha256 (lfs.oid, the Hub's own hash of the bytes) or the git blob sha1 for small files. Writes shelf/hub_manifest.json
 (pc/fetch.py reads it on the PC).
 

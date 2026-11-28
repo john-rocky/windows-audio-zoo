@@ -2,7 +2,7 @@
   "sitting": "z3b-s5",
   "made": "2026-11-10T11:56:17+09:00",
   "mode": "timed",
-  "note": "Z3b: the timed sitting of the three LiteRT-LM cells measured again on 11-10 (Intel GPU: GpuPreference=1 written by the chain before the engine process starts; Intel NPU: Granite over every clip). One block, no duty window (the PC order of 11-10); control head and tail against the known value of s4 (0.26228, the same power mode). Time limits: Granite on the Intel GPU 65 min, on the NPU 75 min (the lock goes back by end_by); RAM needs from the first passes peaks (8.1 GB + 4.7 GB of shared Intel GPU memory, 11.0 GB).",
+  "note": "The timed sitting of the three LiteRT-LM cells measured again on 11-10 (Intel GPU: GpuPreference=1 written by the chain before the engine process starts; Intel NPU: Granite over every clip). One block, no duty window (the PC order of 11-10); control head and tail against the known value of s4 (0.26228, the same power mode). Time limits: Granite on the Intel GPU 65 min, on the NPU 75 min (the lock goes back by end_by); RAM needs from the first passes peaks (8.1 GB + 4.7 GB of shared Intel GPU memory, 11.0 GB).",
   "units": [
     {
       "cell": "control-warm",

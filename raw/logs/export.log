@@ -17,4 +17,4 @@
 [2026-11-09T12:57:35.6834597+09:00]   IndexError: index 4 is out of range
 [2026-11-09T12:57:35.8710647+09:00] lock: TAKEN (ov-qwen3asr-fp16 (not a timing) until 13:29)
 [2026-11-09T12:57:46.0098192+09:00] ov-qwen3asr-fp16 start: C:\src\audiozoo\.venv-ovexport\Scripts\optimum-cli.exe export openvino --model C:\src\audiozoo\models\Qwen__Qwen3-ASR-1.7B --task automatic-speech-recognition-with-past --trust-remote-code --weight-format fp16 C:\src\audiozoo\exports\qwen3asr-ov-fp16
-[2026-11-09T12:58:29.9907714+09:00] stopped from the Mac: ov-qwen3asr-fp16 took the lock 9 s after another lane gave it back, ahead of a third lane's timing (no 60 s settle after a suspension); lock released, the export list ends here
+[2026-11-09T12:58:29.9907714+09:00] stopped from the Mac: ov-qwen3asr-fp16 took the lock 9 s after another job gave it back, ahead of a third job's timing (no 60 s settle after a suspension); lock released, the export list ends here

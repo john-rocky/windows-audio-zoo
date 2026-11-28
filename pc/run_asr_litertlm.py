@@ -98,10 +98,10 @@ GPUPREF_KEY = r"Software\Microsoft\DirectX\UserGpuPreferences"
 
 def set_gpu_pref(value, names="real"):
     """Write GpuPreference=<value>; for this interpreter's exe (and the venv launcher); returns what was written.
-    names "real": the paths through os.path.realpath (Z3's form: uv's minor-version junction resolved, so the name is
+    names "real": the paths through os.path.realpath (the walk's form: uv's minor-version junction resolved, so the name is
     ...\\cpython-3.12.16-...\\python.exe; the GPU backend stayed on the RTX); "asis": the paths as Python has them (the
     junction kept, ...\\cpython-3.12-...\\python.exe: the path the venv's launcher started the interpreter by, which
-    Get-Process's .Path shows; with this name the GPU backend took the Intel GPU, Z3b 11-10).
+    Get-Process's .Path shows; with this name the GPU backend took the Intel GPU in the follow-up runs of 11-10).
     QueryFullProcessImageNameW gives the junction's target, the name that did not work."""
     import winreg
     raw = (getattr(sys, "_base_executable", sys.executable), sys.executable)

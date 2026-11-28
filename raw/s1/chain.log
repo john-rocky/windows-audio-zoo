@@ -20,13 +20,13 @@
 [2026-11-09T18:27:34.0025226+09:00] kokoro/ovg-int8-cpu run 1 end: exit 0, OK, 83.825 s
 [2026-11-09T18:27:39.5172481+09:00] kokoro/ort-fp32-cpu run 1 start
 [2026-11-09T18:28:51.6485430+09:00] kokoro/ort-fp32-cpu run 1 end: exit 0, OK, 70.113 s
-[2026-11-09T18:28:51.6646003+09:00] duty: held 18 min and the next run would end past 30 min (about 18 min), others waiting (2 notes of other lanes): release for 16.5 min
+[2026-11-09T18:28:51.6646003+09:00] duty: held 18 min and the next run would end past 30 min (about 18 min), others waiting (2 notes of other jobs): release for 16.5 min
 [2026-11-09T18:28:51.6963463+09:00] lock released
 [2026-11-09T18:28:51.7125470+09:00] window.txt: Z3 open until 2026-11-09T18:45:21.6963463+09:00
-[2026-11-09T18:45:23.6492806+09:00] waiting for the lock: another lane's lock
-[2026-11-09T19:33:54.9346443+09:00] waiting for the lock: another lane's lock
-[2026-11-09T19:34:35.0183415+09:00] waiting for the lock: another lane's lock
-[2026-11-09T20:13:19.4038693+09:00] waiting for the lock: another lane's lock
+[2026-11-09T18:45:23.6492806+09:00] waiting for the lock: another job's lock
+[2026-11-09T19:33:54.9346443+09:00] waiting for the lock: another job's lock
+[2026-11-09T19:34:35.0183415+09:00] waiting for the lock: another job's lock
+[2026-11-09T20:13:19.4038693+09:00] waiting for the lock: another job's lock
 [2026-11-09T20:34:21.8214069+09:00] lock: TAKEN (timing: sitting s1 (taken back after a duty gap))
 [2026-11-09T20:34:21.8214069+09:00] settle 180 s inside the lock after the take-back
 [2026-11-09T20:37:41.0191526+09:00] gate: PASS (cpu 0.4 % build 0 ms rtx 0 MiB | cpu 1.1 % build 0 ms rtx 0 MiB | cpu 1.4 % build 0 ms rtx 0 MiB)

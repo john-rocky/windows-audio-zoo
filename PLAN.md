@@ -2,6 +2,8 @@
 
 (2026-11-10、公開の前に: 他の作業の名、判断の番号、private の path と、この repo に無い file への指しを、中立の語かこの repo の file に置き換えた。線・数・手順は測る前のまま。)
 
+(2026-11-28、測った後に、語だけ: 作業の呼び名を読む人に通じる語にするため、script の comment・help の文・log と error の message、plan の note、残した記録(`raw/`)と、この PLAN.md の 4 節の 3 行の語を替えた。code が読むか照らす名と文は、どこに在っても前の語のまま。いくつかの note も前の語のまま。線・結果・prompt・判定は同じで、測り直しは無い。前の語は commit 7303dc3 にある。)
+
 ## 1. 合否の線(cell ごと、測る前に固定)
 - **ASR(S150)**: 言語ごとに WER(en)/ CER(zh / ja)≤ 同じ clip・同じ prompt の参照 + 0.5 pt、かつ空の答え 0(この PC の先の Qwen3-ASR の作業と同じ線の形)。参照 = Whisper と Parakeet はこの zoo が PC の CPU で回す transformers fp32、Qwen3-ASR は先の Qwen3-ASR の作業の official(`raw/refs/qwen3asr-fp32/`)、Granite は先の Granite Speech の作業の R(`raw/refs/granite-fp32/`)。Parakeet は en だけ。
   - Qwen3-ASR の線の数 = official: en 4.848 / zh 7.358 / ja 6.004(先の Qwen3-ASR の作業と同じ)。Whisper と Parakeet の数は参照の run の後に、表の前にこの節へ書き足す(参照の run は cell の run より前)。
@@ -29,12 +31,12 @@
 
 ## 4. sitting(計時)と静かさ
 - 計時の sitting は `%USERPROFILE%\pcup\busy.txt` を CreateNew で取る(label `Z3`)。取った後の門 = windows-llm-zoo の Pass-LaneGate(5 s の CPU 3 回続けて 15 % 未満、他の process の RTX memory 50 MiB 未満、build の道具 200 ms 未満、上限 10 分)。run ごとの門 = windows-llm-zoo の Wait-RunQuiet(CPU 25 % 未満 3 読み、NVIDIA 800 MiB 未満、igpu の cell は GPU engine の和 10 % 未満、空き RAM ≥ cell の必要量、RAM が 10 分続けて足りなければ sitting を止めて上位 3 の持ち主を log に)。
-- 鍵の duty(PC の列の規則): 他の作業 が待つ間(`active\` か `yield\` の *.txt、年齢で切らない)、run の前に「鍵を持って 30 分経った」か「その run の終わりが鍵の 30 分を越える」なら 16.5 分外す(取り直しの直後の 1 run は長さに依らず始める)。外す間は `pcup\window.txt` に「Z3 open until <ISO>」、窓の時刻が終わったら消す。他の作業 が返した後は 60 s 空いてから取り直し、60 s の settle と門。鍵の文に今の run の見込みの終わり(「run until about HH:mm」)。時刻の決まった他の作業 の計時には window.txt を書かず、run の間で止めて時刻に外す(windows-llm-zoo の `slots.ps1` の形)。
+- 鍵の duty: 他の作業が待つ間(`active\` か `yield\` の *.txt、年齢で切らない)、run の前に「鍵を持って 30 分経った」か「その run の終わりが鍵の 30 分を越える」なら 16.5 分外す(取り直しの直後の 1 run は長さに依らず始める)。外す間は `pcup\window.txt` に「Z3 open until <ISO>」、窓の時刻が終わったら消す。他の作業が返した後は 60 s 空いてから取り直し、60 s の settle と門。鍵の文に今の run の見込みの終わり(「run until about HH:mm」)。時刻の決まった他の作業の計時には window.txt を書かず、run の間で止めて時刻に外す(windows-llm-zoo の `slots.ps1` の形)。
 - **対照の行**: sitting の頭と終わりに、暖めの 1 run(数えない)の後、Whisper int8 の OpenVINO GenAI の CPU で S150 の各言語の最初の 10 clip(30 clip)の RTF。既知値 = この zoo の最初の sitting の頭の値(その sitting では頭と終わりが 5 % 以内)、2 回目以降の sitting は頭が既知値(同じ load の組 = 新しい process の cache なし)から 5 % を越えたら他の行を回さない。
 - 計時の間は自分の untimed の工程を走らせず、suspend で RAM を持たせない(windows-llm-zoo の lock.ps1 take の拒否を写す)。
-- 静かさの要らない工程(download、venv、export、参照の run、first pass)は `pcup\active\Z3-<列>.txt` に「何を・いつから」、`pc\steps.ps1` か chain の first mode。他の作業 の鍵が立ったら kill して、鍵が 60 s 続けて空いてから頭からやり直す(11-09 13:00 に suspend をやめた: suspend した process は RAM を返さず他の作業 の計時の門を止めた)。8 GB を超える step は PC の列の枠で Z3 の「(not a timing)」の鍵の中で走らせる。鍵なしで並べる非計時の仕事は同時の RAM の合計 16 GB 以下(PC の列の規則)。
+- 静かさの要らない工程(download、venv、export、参照の run、first pass)は `pcup\active\Z3-<列>.txt` に「何を・いつから」、`pc\steps.ps1` か chain の first mode。他の作業の鍵が立ったら kill して、鍵が 60 s 続けて空いてから頭からやり直す(11-09 13:00 に suspend をやめた: suspend した process は RAM を返さず他の作業の計時の門を止めた)。8 GB を超える step は Z3 の「(not a timing)」の鍵の中で走らせる。鍵なしで並べる非計時の仕事は同時の RAM の合計 16 GB 以下。
 
-- **11-09 20:4x の書き足し(s4 の数の前、元の文は上のまま)**: (1) 20:12 に PC の MSI Center が Extreme Performance に固定された(registry `User Scenario` `Mode` 2 → 1)= s1 の頭(既知値 0.26535)は前の mode。夜の s4 は既知値を s1 から取らず、自分の頭 3 本(広がり 5 % 以内)から決め、終わりの行をその値と比べる(5 % の線は同じ)。頭が線で止めたら記録を別名に移して 1 回だけ頭から取り直す。s1 の 5 cell も s4 で測り直す = 表の計時の行は全部 Extreme の下の s4 から、s1 は記録(その tail は Extreme の後に 0.25861 = 頭から −2.5 %)。(2) duty の「年齢で切らない」を変えた: `active\` の札は 120 分以内に書かれた物だけを待つ作業と数える(列の規則 = 書き直されない札は 2 時間で消える、`yield\` は在る間)。(3) control-tail の前に duty の窓を開けない、end_by の前の取り直しは空き 1 分・settle・門・tail が end_by に入る時だけ。
+- **11-09 20:4x の書き足し(s4 の数の前、元の文は上のまま)**: (1) 20:12 に PC の MSI Center が Extreme Performance に固定された(registry `User Scenario` `Mode` 2 → 1)= s1 の頭(既知値 0.26535)は前の mode。夜の s4 は既知値を s1 から取らず、自分の頭 3 本(広がり 5 % 以内)から決め、終わりの行をその値と比べる(5 % の線は同じ)。頭が線で止めたら記録を別名に移して 1 回だけ頭から取り直す。s1 の 5 cell も s4 で測り直す = 表の計時の行は全部 Extreme の下の s4 から、s1 は記録(その tail は Extreme の後に 0.25861 = 頭から −2.5 %)。(2) duty の「年齢で切らない」を変えた: `active\` の札は 120 分以内に書かれた物だけを待つ作業と数える(書き直されない札は 2 時間で消える、`yield\` は在る間)。(3) control-tail の前に duty の窓を開けない、end_by の前の取り直しは空き 1 分・settle・門・tail が end_by に入る時だけ。
 - **11-09 22:4x の書き足し(s4 の数の前)**: 23:10 に他の作業 が MSI の Mode を 2(Balanced)に戻す試し(Extreme の下では他の作業 の門の CPU % が process の負荷なしに上がる)= s4 の mode は試しの結果次第。どちらでも s4 は自分の頭 3 本で既知の値を決め(戻った後の状態が s1 と同じとは確かめていない)、s1 の 5 cell も s4 で測る。run ごとの meta に `power`(MSI の Mode、Windows の電源 overlay の AC / DC、電池の状態)と `desktopLocked`。
 
 ## 5. 置き場

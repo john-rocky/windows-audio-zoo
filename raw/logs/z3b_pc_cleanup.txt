@@ -1,4 +1,4 @@
-# 2026-11-10 14:10 JST, the PC's C:\src\audiozoo after the sitting z3b-s6: the Z3b runs' cache folders
+# 2026-11-10 14:10 JST, the PC's C:\src\audiozoo after the sitting z3b-s6: the cache folders of the follow-up runs of 11-10
 # (runs\z3b-*\**\cache) and the dispatch library's weights files in the Windows temp folder
 # (litert_ov_bank_<hash>.bin, the three names in the stderr of the Qwen3-ASR plugin runs z3b-npujit, z3b-first-q and
 # z3b-s6) removed with Remove-Item -Recurse -Force; one line per path that existed: size before, gone afterwards.
