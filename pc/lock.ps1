@@ -5,11 +5,11 @@ This zoo's timing lock from the Mac, one SSH call per action (the wait loops run
                                             (<text> in the shared PC's form: "timing: <what> until HH:MM")
   lock.ps1 -Action gate                     the job's quiet gate (zlib Test-QuietGate): prints PASS / TIMEOUT
   lock.ps1 -Action release [-OpenSec <s>]   removes busy.txt if it is ours: prints RELEASED / NOT-OURS; with -OpenSec,
-                                            pcup\window.txt says "Z3 open until <now + s>" (a gap this zoo comes back from)
+                                            pcup\window.txt says "audio-zoo open until <now + s>" (a gap this zoo comes back from)
   lock.ps1 -Action status                   prints the marker, the active\ and yield\ notes
   lock.ps1 -Action slot -What "<who> <give up min>"   runs\slot_now.txt for the running timed chain (pc\chain.ps1):
                                             a slot for another job, no window.txt
-  lock.ps1 -Action note -What "<text>"      pcup\active\Z3.txt = "<text>" + "written HH:MM" (this zoo waits for a window);
+  lock.ps1 -Action note -What "<text>"      pcup\active\audio-zoo.txt = "<text>" + "written HH:MM" (this zoo waits for a window);
                                             -What "" removes it
 take removes this zoo's window.txt once the lock is ours; release without -OpenSec removes it too (the PC is free, no window).
 #>

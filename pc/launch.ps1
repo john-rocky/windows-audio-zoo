@@ -6,7 +6,7 @@ name. Prints STARTED <pid> or FAILED <why>.
 
   launch.ps1 -Script <path.ps1> -ArgLine "<arguments as one string>" [-Yield]
 
--Yield wraps it in %USERPROFILE%\pcup\yield_run.ps1 -Lane Z3 (untimed work: suspended while another job holds
+-Yield wraps it in %USERPROFILE%\pcup\yield_run.ps1 -Lane audio-zoo (untimed work: suspended while another job holds
 busy.txt).
 #>
 param([Parameter(Mandatory = $true)][string]$Script, [string]$ArgLine = "", [switch]$Yield)
@@ -19,7 +19,7 @@ if ("$Script $ArgLine" -match '"') { "FAILED the script path and -ArgLine must n
 $inner = "powershell -NoProfile -ExecutionPolicy Bypass -File $Script $ArgLine"
 if ($Yield) {
     $yr = Join-Path ([Environment]::GetFolderPath("UserProfile")) "pcup\yield_run.ps1"
-    if (Test-Path $yr) { $inner = "powershell -NoProfile -ExecutionPolicy Bypass -File $yr -Lane Z3 -Cmd `"$inner`"" }
+    if (Test-Path $yr) { $inner = "powershell -NoProfile -ExecutionPolicy Bypass -File $yr -Lane audio-zoo -Cmd `"$inner`"" }
     else { "NOTE no $yr (the shared PC's suspend-on-lock helper): started without it" }
 }
 $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $inner }

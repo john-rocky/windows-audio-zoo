@@ -9,7 +9,7 @@ A unit = one engine process of one cell (PLAN section 2: load, one untimed warm-
   engines_gate, role (control-warm|control-head|control-tail, optional), runs (default 1) }.
 The chain adds "--out <run dir>\run<k>.json" to every unit's arguments.
 
--Mode first: one run per unit, no lock, active\Z3-<sitting>.txt says what runs; a unit that fails still writes its JSON.
+-Mode first: one run per unit, no lock, active\audio-zoo-<sitting>.txt says what runs; a unit that fails still writes its JSON.
   While another job holds busy.txt nothing starts; a run in flight is killed when another job's lock appears (its
   files removed; not suspended: a suspended process keeps its RAM) and runs again once the lock has been free 60 s.
 -Mode timed: under this zoo's lock that the Mac took and gated before starting this (tools/sitting.sh). Before each run,
@@ -195,7 +195,7 @@ function Expand-Arg([string]$a, [string]$RunDir) {
 # after it ends (the way an earlier LiteRT-LM job on this PC pointed its exe at a GPU; 11-10). LiteRT-LM 0.19.1's
 # Python API has no device choice. The walk's runner (pc\run_asr_litertlm.py --gpu-pref) wrote the value under the junction's
 # target (os.path.realpath) and every Intel GPU run of the walk took the RTX; under the path the process runs by (uv's
-# junction) it reached the Intel GPU, written before the start or inside the process (raw\z3b-probe). The run's meta
+# junction) it reached the Intel GPU, written before the start or inside the process (raw\intel-gpu-adapter-check). The run's meta
 # records what was written and read back, and the "Selected adapter:" line of its log.
 $GpuPrefSubKey = "Software\Microsoft\DirectX\UserGpuPreferences"
 # Names "image" (default): the launcher and the interpreter as pyvenv.cfg's home names it, through uv's minor-version

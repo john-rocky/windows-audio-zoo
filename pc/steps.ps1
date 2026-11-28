@@ -10,7 +10,7 @@ stopped: it runs under this zoo's own lock.
 A step: { name, exe ("py" = .venv-<venv>\Scripts\python.exe -I, "uv", "ps" = a .ps1 here, or a path), venv, args
 (with {ROOT} {HOME} {FIX}), timeout_min, ram_gb, lock, stop_on_fail }.
 A step with "lock": true (for a step over 8 GB that fits no window; its slot comes from the PC's
-order) takes busy.txt once, after it has been free 60 s in a row, as "Z3 <name> (not a timing) until HH:MM" (its
+order) takes busy.txt once, after it has been free 60 s in a row, as "audio-zoo <name> (not a timing) until HH:MM" (its
 timeout), checks the free RAM 10 s later (short: releases and waits for the next free lock), runs, and releases.
 Logs: logs\<name>.log (one line per step), logs\<name>\<step>.txt (its output); logs\<name>.done = "OK" or
 "FAIL <steps>" and the time.
@@ -52,7 +52,7 @@ $fail = @()
 for ($i = 0; $i -lt $steps.Count; $i++) {
     $s = $steps[$i]
     $next = if ($i + 1 -lt $steps.Count) { $steps[$i + 1] } else { $null }
-    Write-Utf8 $note "$Label untimed steps '$List' (download / venv / export / reference; killed and run again around other lanes' locks), now $($s.name), since $since`r`nwritten $(Get-Date -Format HH:mm)"
+    Write-Utf8 $note "$Label untimed steps '$List' (download / venv / export / reference; killed and run again around other jobs' locks), now $($s.name), since $since`r`nwritten $(Get-Date -Format HH:mm)"
     $a = @(@($s.args) | ForEach-Object { "$_".Replace("{ROOT}", $Root).Replace("{HOME}", $HomeDir).Replace("{FIX}", $Fix) })
     $exe = switch ($s.exe) {
         "py" { Join-Path $Root ".venv-$($s.venv)\Scripts\python.exe" }

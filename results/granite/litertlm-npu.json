@@ -7,14 +7,14 @@
  "device_name": "CPU (Intel NPU requested; no compiler plugin, XNNPACK)",
  "set": "S220",
  "mode": "first",
- "sitting": "z3b-first-n",
+ "sitting": "intel-first-npu-granite",
  "run_start": "2026-11-10T11:02:15.0597918+09:00",
  "run_end": "2026-11-10T11:53:19.2654719+09:00",
  "status": "OK",
  "record": {
-  "run": "raw/z3b-first-n/granite/litertlm-npu/run1.json",
-  "meta": "raw/z3b-first-n/granite/litertlm-npu/run1.meta.json",
-  "chain_log": "raw/z3b-first-n/chain.log"
+  "run": "raw/intel-first-npu-granite/granite/litertlm-npu/run1.json",
+  "meta": "raw/intel-first-npu-granite/granite/litertlm-npu/run1.meta.json",
+  "chain_log": "raw/intel-first-npu-granite/chain.log"
  },
  "error": null,
  "versions": {

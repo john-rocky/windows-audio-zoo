@@ -1,6 +1,6 @@
 #!/bin/bash
 # The fourth visit, at this zoo's export slot in the PC's order: the Qwen3-ASR OpenVINO exports under this zoo's lock
-# ("Z3 export-ov ... (not a timing)", taken after 60 s free, kept between the two and then kept as "first pass (not a
+# ("audio-zoo export-ov ... (not a timing)", taken after 60 s free, kept between the two and then kept as "first pass (not a
 # timing) until <the sitting's start>"), and beside them the two first-pass chains (each unit waits for its RAM).
 #   mtools/visit4.sh <HH:mm the sittings start>
 set -uo pipefail

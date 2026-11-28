@@ -11,12 +11,12 @@ if ($env:AUDIO_ZOO_PCUP) { $Pcup = $env:AUDIO_ZOO_PCUP }        # another folder
 $Busy = Join-Path $Pcup "busy.txt"
 # a PC without the shared-PC folder (README walk elsewhere): the lock file and the presence notes start empty
 foreach ($d in @($Pcup, (Join-Path $Pcup "active"))) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force $d | Out-Null } }
-# The name on the shared PC (lock text, notes): "Z3", or the first line of <root>\label.txt (the follow-up runs of
-# 11-10 are "Z3b": the shared PC's lock and notes start with the name of the job that runs)
-$Label = "Z3"
+# The name on the shared PC (lock text, notes): "audio-zoo", or the first line of <root>\label.txt (the follow-up runs of
+# 11-10 are "audio-zoo-follow-up": the shared PC's lock and notes start with the name of the job that runs)
+$Label = "audio-zoo"
 $LabelFile = Join-Path $Root "label.txt"
 if (Test-Path -LiteralPath $LabelFile) { $Label = ((Get-Content -LiteralPath $LabelFile -TotalCount 1) -replace '\s', '') }
-if (-not $Label) { $Label = "Z3" }
+if (-not $Label) { $Label = "audio-zoo" }
 $BuildTools = @("cl", "link", "MSBuild", "cmake", "ninja", "nvcc", "cicc", "ptxas")
 $Smi = Join-Path $env:SystemRoot "System32\nvidia-smi.exe"
 Add-Type -AssemblyName Microsoft.VisualBasic
@@ -134,7 +134,7 @@ function Touch-Busy([string]$What) { if (Test-OursBusy) { Write-Utf8 $Busy "$Lab
 function Release-Busy([string]$Log) {
     if (Test-OursBusy) { Remove-Item $Busy -Force; if ($Log) { Say $Log "lock released" } }
 }
-# The window of a gap: while the lock is off for a duty gap (or a gate retry), pcup\window.txt says "Z3 open until
+# The window of a gap: while the lock is off for a duty gap (or a gate retry), pcup\window.txt says "audio-zoo open until
 # <ISO time>"; a pausable job starts a step over 8 GB only when it
 # fits in the window's rest.
 $Window = Join-Path $Pcup "window.txt"

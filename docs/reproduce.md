@@ -10,7 +10,7 @@ the PC is killed when another job's lock appears and runs again from its start o
 suspended process would keep its RAM). A step over 8 GB takes the PC's lock once as "(not a timing)", at the slot the
 PC's order gives it.
 
-`Z3` is this repo's label on the shared PC (its lock text and notes) and in the scripts' environment variables.
+`audio-zoo` is this repo's label on the shared PC (its lock text and notes); in environment variable names it is `AUDIO_ZOO_`.
 What the walk needs from outside this repo: a command on the Mac that prints the shared PC's lock feed, named in
 `PC_FEED_CMD` (its output is described in `tools/pc.sh`'s header; this repo has no such command). `tools/pc.sh` runs
 it before every connection and refuses without it (`AUDIO_ZOO_FORCE=1` skips the read); `tools/sitting.sh` and four

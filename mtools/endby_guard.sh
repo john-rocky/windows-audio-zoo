@@ -29,7 +29,7 @@ say "$at: sitting $sit has not ended"
 while true; do
   done_on_mac && { say "sitting $sit ended while waiting: nothing to do"; exit 0; }
   b=$(last_busy)
-  if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${AUDIO_ZOO_LABEL:-Z3} "* ]]; then
+  if [[ "$b" == *"timing:"* && "$b" != *" BUSY ${AUDIO_ZOO_LABEL:-audio-zoo} "* ]]; then
     sleep 3; continue   # another job's timing: no ssh; its return frees a minute in which the chain cannot take back yet
   fi
   break
@@ -43,7 +43,7 @@ if ('$dry' -ne '--dry') {
   foreach (\$c in \$chains) { & "\$env:SystemRoot\System32\taskkill.exe" /PID \$c.ProcessId /T /F 2>&1 | Out-Null }
   \$pc = Join-Path \$env:USERPROFILE 'pcup'
   foreach (\$f in @((Join-Path \$pc 'window.txt'), (Join-Path \$pc 'busy.txt'))) {
-    if ((Test-Path \$f) -and ((Get-Content \$f -Raw).TrimStart([char]0xFEFF) -match '^Z3 ')) { Remove-Item \$f -Force; "removed \$f" }
+    if ((Test-Path \$f) -and ((Get-Content \$f -Raw).TrimStart([char]0xFEFF) -match '^audio-zoo ')) { Remove-Item \$f -Force; "removed \$f" }
   }
   \$done = Join-Path \$root "runs\\\$sit\\chain.done"
   if (-not (Test-Path \$done)) { [IO.File]::WriteAllText(\$done, "FAIL stopped from the Mac at end_by " + (Get-Date -Format o)); "wrote \$done" }

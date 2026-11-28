@@ -90,7 +90,7 @@
 [2026-11-10T04:50:24.5673247+09:00] chain done: OK
 DONE OK 2026-11-10T04:50:24.5673247+09:00 (C:\src\audiozoo\runs\s4\chain.done)
 [2026-11-10 04:50:33 JST] chain wait: DONE OK 2026-11-10T04:50:24.5673247+09:00 (C:\src\audiozoo\runs\s4\chain.done)
-[2026-11-10 04:50:36 JST] lock after the chain: busy: Z3 timing: sitting s4 done, the records go to the Mac, until 05:10 at the latest 2026-11-10T04:50:24.5759297+09:00 (0 min)
+[2026-11-10 04:50:36 JST] lock after the chain: busy: audio-zoo timing: sitting s4 done, the records go to the Mac, until 05:10 at the latest 2026-11-10T04:50:24.5759297+09:00 (0 min)
 [2026-11-10 04:50:38 JST] pulled runs\s4 -> raw/s4
 [2026-11-10 04:50:41 JST] release: RELEASED 2026-11-10T04:50:41.7280541+09:00
 [2026-11-10 04:50:41 JST] sitting s4 end: DONE OK 2026-11-10T04:50:24.5673247+09:00 (C:\src\audiozoo\runs\s4\chain.done)

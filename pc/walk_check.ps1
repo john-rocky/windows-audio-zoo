@@ -9,12 +9,12 @@ first-a, first-an, first-b and first-bn are always checked; -Sittings adds the o
 printed as it is: the walk's record says which redo list filled it. A cell a timed sitting left at its end_by
 (control.json left_cells) counts as "left (end_by)", not as missing: the later sitting that ran it belongs in -Sittings.
 
-  powershell -NoProfile -ExecutionPolicy Bypass -File pc\walk_check.ps1 -Z3b -Sittings z3b-probe,z3b-first-g,...
+  powershell -NoProfile -ExecutionPolicy Bypass -File pc\walk_check.ps1 -IntelFollowUp -Sittings intel-gpu-adapter-check,intel-first-gpu,...
 
--Z3b: the README's steps of 2026-11-10 ("again (2026-11-10)"): the pushed files, two venvs (ovg, litertlm), the three
-Hub repos of setup-z3b / fetch-z3b, the NPU plugin folders of npujit-z3b, and only the sittings given.
+-IntelFollowUp: the README's steps of 2026-11-10 ("again (2026-11-10)"): the pushed files, two venvs (ovg, litertlm), the three
+Hub repos of setup-intel / fetch-intel, the NPU plugin folders of npujit-intel, and only the sittings given.
 #>
-param([string[]]$Sittings = @(), [switch]$Z3b)   # "s1,s2" from -File, or s1,s2 (an array) from & inside PowerShell
+param([string[]]$Sittings = @(), [switch]$IntelFollowUp)   # "s1,s2" from -File, or s1,s2 (an array) from & inside PowerShell
 $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
 $script:miss = 0
@@ -34,20 +34,20 @@ function Done([string]$Step, [string]$Rel) {
 foreach ($f in "pc\chain.ps1", "pc\steps.ps1", "pc\zlib.ps1", "pc\lock.ps1", "pc\launch.ps1", "pc\wait_done.ps1",
                "pc\audiolib.py", "shelf\hub_manifest.json", "fixtures\meta.json", "fixtures\s220\clips.json") { Want "1" $f }
 # 2. setup, fetch: the interpreter, eight venvs and their version lists, every Hub file at its manifest size
-# (-Z3b: two venvs, the three repos of fetch-z3b)
+# (-IntelFollowUp: two venvs, the three repos of fetch-intel)
 Want "2" "python\cpython-3.12-windows-x86_64-none\python.exe"
-$venvs = if ($Z3b) { @("ovg", "litertlm") } else { @("ovg", "genai", "genai-cuda", "ort", "ort-cuda", "litertlm", "ref", "ovexport") }
+$venvs = if ($IntelFollowUp) { @("ovg", "litertlm") } else { @("ovg", "genai", "genai-cuda", "ort", "ort-cuda", "litertlm", "ref", "ovexport") }
 foreach ($v in $venvs) {
     Want "2" ".venv-$v\Scripts\python.exe"
     Want "2" "logs\versions-$v.txt"
 }
-$suffix = if ($Z3b) { "-z3b" } else { "" }
+$suffix = if ($IntelFollowUp) { "-intel" } else { "" }
 Done "2" "logs\setup$suffix.done"
 Done "2" "logs\fetch$suffix.done"
 Want "2" "models\fetch_report.json"
 $man = @(Get-Content (Join-Path $Root "shelf\hub_manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json)
 $man = @($man | ForEach-Object { $_ })   # PowerShell 5.1 reads a JSON list as one object
-if ($Z3b) {
+if ($IntelFollowUp) {
     $man = @($man | Where-Object { $_.repo -in "OpenVINO/whisper-large-v3-turbo-int8-ov", "litert-community/Qwen3-ASR-1.7B",
                                                "litert-community/granite-speech-5.0-2b" })
 }
@@ -61,12 +61,12 @@ foreach ($r in $man) {
     }
 }
 "OK      2 models: $nf files of $($man.Count) repos checked by size ($($script:miss - $mf) missing or different)"
-if ($Z3b) {
+if ($IntelFollowUp) {
     # the NPU plugin folders (pc\npu_plugin_dir.py): the compiler plugin beside a dispatch library, and their manifest
     foreach ($d in "p1", "p2") {
         foreach ($f in "LiteRtCompilerPlugin.dll", "LiteRtDispatch.dll", "manifest.json") { Want "npu" "npujit\$d\$f" }
     }
-    Done "npu" "logs\npujit-z3b.done"
+    Done "npu" "logs\npujit-intel.done"
 } else {
 # 3. references, the Whisper export for ONNX Runtime GenAI
 foreach ($m in "whisper", "parakeet", "kokoro") { Want "3" "refs\$m\ref.json" }
@@ -82,7 +82,7 @@ foreach ($d in "qwen3asr-ov-fp16", "qwen3asr-ov-int8") {
 }
 Done "4" "logs\export-ov.done"
 }
-$always = @(if (-not $Z3b) { "first-a", "first-an", "first-b", "first-bn" })
+$always = @(if (-not $IntelFollowUp) { "first-a", "first-an", "first-b", "first-bn" })
 $sits = $always + @($Sittings | ForEach-Object { $_ -split "," } | Where-Object { $_ })
 foreach ($s in $sits) {
     $plan = Join-Path $Root "pc\plans\$s.json"

@@ -37,7 +37,7 @@ disk (`RESULTS_AUDIO_WINDOWS.md`). TensorRT-RTX and TensorRT-Edge-LLM are not ru
   this walk (11-09 20:12 JST, Balanced to Extreme Performance, a change made for the whole PC). Every run's
   `run<k>.meta.json` (`power`, `desktopLocked`) and every sitting's `env.*.json` record the mode, the overlay and
   whether the desktop's lock screen was up. The table's timed rows come from one sitting, s4, except the LiteRT-LM
-  Intel GPU rows (z3b-s5) and the compiler-plugin NPU row (z3b-s6) of the section on 2026-11-10; the evening sitting
+  Intel GPU rows (intel-gpu-timed) and the compiler-plugin NPU row (intel-plugin-npu-timed) of the section on 2026-11-10; the evening sitting
   s1 is a record.
 - Timed rows run under the PC's shared timing lock, after a quiet gate (CPU, GPU memory and GPU engines idle), with a
   control row at the head and the tail of every sitting (Whisper int8 on CPU, 30 clips): a head over 5 % off the

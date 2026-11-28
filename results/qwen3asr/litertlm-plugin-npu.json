@@ -7,14 +7,14 @@
  "device_name": "Intel NPU",
  "set": "S150",
  "mode": "timed",
- "sitting": "z3b-s6",
+ "sitting": "intel-plugin-npu-timed",
  "run_start": "2026-11-10T13:57:21.8720509+09:00",
  "run_end": "2026-11-10T14:06:36.0001958+09:00",
  "status": "OK",
  "record": {
-  "run": "raw/z3b-s6/qwen3asr/litertlm-plugin-npu/run1.json",
-  "meta": "raw/z3b-s6/qwen3asr/litertlm-plugin-npu/run1.meta.json",
-  "chain_log": "raw/z3b-s6/chain.log"
+  "run": "raw/intel-plugin-npu-timed/qwen3asr/litertlm-plugin-npu/run1.json",
+  "meta": "raw/intel-plugin-npu-timed/qwen3asr/litertlm-plugin-npu/run1.meta.json",
+  "chain_log": "raw/intel-plugin-npu-timed/chain.log"
  },
  "error": null,
  "versions": {

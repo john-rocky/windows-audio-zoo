@@ -7,14 +7,14 @@
  "device_name": "Intel GPU",
  "set": "S220",
  "mode": "timed",
- "sitting": "z3b-s5",
+ "sitting": "intel-gpu-timed",
  "run_start": "2026-11-10T12:30:44.7570059+09:00",
  "run_end": "2026-11-10T12:56:37.9687339+09:00",
  "status": "OK",
  "record": {
-  "run": "raw/z3b-s5/granite/litertlm-igpu/run1.json",
-  "meta": "raw/z3b-s5/granite/litertlm-igpu/run1.meta.json",
-  "chain_log": "raw/z3b-s5/chain.log"
+  "run": "raw/intel-gpu-timed/granite/litertlm-igpu/run1.json",
+  "meta": "raw/intel-gpu-timed/granite/litertlm-igpu/run1.meta.json",
+  "chain_log": "raw/intel-gpu-timed/chain.log"
  },
  "error": null,
  "versions": {

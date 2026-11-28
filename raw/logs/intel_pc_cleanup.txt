@@ -1,0 +1,24 @@
+# 2026-11-10 14:10 JST, the PC's C:\src\audiozoo after the sitting intel-plugin-npu-timed: the cache folders of the follow-up runs of 11-10
+# (runs\intel-*\**\cache) and the dispatch library's weights files in the Windows temp folder
+# (litert_ov_bank_<hash>.bin, the three names in the stderr of the Qwen3-ASR plugin runs intel-npu-plugin-check, intel-first-npu-qwen and
+# intel-plugin-npu-timed) removed with Remove-Item -Recurse -Force; one line per path that existed: size before, gone afterwards.
+C:\src\audiozoo\runs\intel-first-gpu\granite\litertlm-igpu\cache	3.30 GiB	gone=True
+C:\src\audiozoo\runs\intel-first-gpu\qwen3asr\litertlm-igpu\cache	2.79 GiB	gone=True
+C:\src\audiozoo\runs\intel-first-npu-granite\granite\litertlm-npu\cache	1.77 GiB	gone=True
+C:\src\audiozoo\runs\intel-first-npu-qwen\qwen3asr\litertlm-plugin-npu\cache	1.18 GiB	gone=True
+C:\src\audiozoo\runs\intel-npu-plugin-check\granite\litertlm-pluginp1-npu\cache	1.77 GiB	gone=True
+C:\src\audiozoo\runs\intel-npu-plugin-check\qwen3asr\litertlm-pluginp1-npu\cache	1.18 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\control-head\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\control-tail\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\control-warm\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\granite\litertlm-igpu\cache	3.30 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\granite\litertlm-npu\cache	1.77 GiB	gone=True
+C:\src\audiozoo\runs\intel-gpu-timed\qwen3asr\litertlm-igpu\cache	2.79 GiB	gone=True
+C:\src\audiozoo\runs\intel-plugin-npu-timed\control-head\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-plugin-npu-timed\control-tail\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-plugin-npu-timed\control-warm\cache	0.78 GiB	gone=True
+C:\src\audiozoo\runs\intel-plugin-npu-timed\qwen3asr\litertlm-plugin-npu\cache	1.18 GiB	gone=True
+%USERPROFILE%\AppData\Local\Temp\litert_ov_bank_209d65f6d63f88ef.bin	2.87 GiB	gone=True
+%USERPROFILE%\AppData\Local\Temp\litert_ov_bank_d1a43028e9c55ebe.bin	2.87 GiB	gone=True
+%USERPROFILE%\AppData\Local\Temp\litert_ov_bank_0ef897e505e514f3.bin	2.87 GiB	gone=True
+C: free 282.2 -> 319.0 GB
