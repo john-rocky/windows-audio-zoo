@@ -34,12 +34,12 @@ disk (`RESULTS_AUDIO_WINDOWS.md`). TensorRT-RTX and TensorRT-Edge-LLM are not ru
   `HKLM\SOFTWARE\WOW6432Node\MSI\MSI Center\Component\Base Module\User Scenario` `Mode`; on this PC 2 = Balanced,
   1 = Extreme Performance) and with it the Windows power overlay
   (`HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes` `ActiveOverlayAcPowerScheme`). It changed during
-  this walk (11-09 20:12 JST, Balanced to Extreme Performance, a change made for the whole PC). Every run's
+  this walk (11-09 20:12 JST, Balanced to Extreme Performance). Every run's
   `run<k>.meta.json` (`power`, `desktopLocked`) and every sitting's `env.*.json` record the mode, the overlay and
   whether the desktop's lock screen was up. The table's timed rows come from one sitting, s4, except the LiteRT-LM
   Intel GPU rows (intel-gpu-timed) and the compiler-plugin NPU row (intel-plugin-npu-timed) of the section on 2026-11-10; the evening sitting
   s1 is a record.
-- Timed rows run under the PC's shared timing lock, after a quiet gate (CPU, GPU memory and GPU engines idle), with a
+- Timed rows run after a quiet gate (CPU, GPU memory and GPU engines idle), with a
   control row at the head and the tail of every sitting (Whisper int8 on CPU, 30 clips): a head over 5 % off the
   known value stops the sitting; a tail over 5 % off marks the sitting's rows unusable.
 - From 2026-11-12, `pc/chain.ps1` rests 20 s (`-BetweenRunsSeconds`) before every timed run but the sitting's first,
@@ -61,8 +61,8 @@ disk (`RESULTS_AUDIO_WINDOWS.md`). TensorRT-RTX and TensorRT-Edge-LLM are not ru
   distil-large-v3's `*_openvino-*` rows ran that way. The same form set in code and in the file gave the same answer
   on all 50 clips twice (CPU int8: `genai-int8_ovcpu-cpu` and `genai-int8_openvino-cpu`; Intel GPU fp32:
   `genai-fp32_whole-igpu` and `genai-fp32_openvino-igpu`, first passes of 11-12).
-- distil-large-v3's timed rows are from the sitting `distil-s1d` (11-12, 20:45 to 21:07): the control head 1.1 % and the
-  tail 1.8 % off the known value 0.26692; its Intel NPU row is from `distil-s1e` (11-12, 21:58 to 22:15): the head 1.5 %
+- distil-large-v3's timed rows are from the sitting `distil-s1d` (11-12): the control head 1.1 % and the
+  tail 1.8 % off the known value 0.26692; its Intel NPU row is from `distil-s1e` (11-12): the head 1.5 %
   and the tail 2.5 % off the same value. The sittings `distil-s1`, `distil-s1b` and `distil-s1c` gave no rows (above).
 - A GenAI cell's `load_s` is the time of `og.Model` and its processor in the engine process. On the Intel NPU it
   includes the encoder's compile: 216 to 219 s for distil-large-v3's fp32 encoder (`distil-lev5`, `distil-lev6`), 277 and

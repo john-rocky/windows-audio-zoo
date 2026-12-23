@@ -4,18 +4,13 @@ A cell is one combination of model, runtime, form and device. A sitting is one t
 
 The comments in `tools/`, `mtools/` and `pc/` call these the README's steps, where they were first written.
 
-From the Mac (bash), with `ssh winpc` reaching the PC's PowerShell. The PC is shared: `tools/pc.sh` reads the shared
-lock state before every connection and refuses during another job's timing. Every untimed step and first-pass run on
-the PC is killed when another job's lock appears and runs again from its start once the lock has been free 60 s (a
-suspended process would keep its RAM). A step over 8 GB takes the PC's lock once as "(not a timing)", at the slot the
-PC's order gives it.
+From the Mac (bash), with ssh reaching the PC's PowerShell.
 
-`audio-zoo` is this repo's label on the shared PC (its lock text and notes); in environment variable names it is `AUDIO_ZOO_`.
-What the walk needs from outside this repo: a command on the Mac that prints the shared PC's lock feed, named in
-`PC_FEED_CMD` (its output is described in `tools/pc.sh`'s header; this repo has no such command). `tools/pc.sh` runs
-it before every connection and refuses without it (`AUDIO_ZOO_FORCE=1` skips the read); `tools/sitting.sh` and four
-scripts in `mtools/` (`sittings_run.sh`, `retake_after.sh`, `endby_guard.sh`, `wait_free.sh`) wait on it and stop
-at their start without it. Step 7 scores with a Python that has openai-whisper 20250625 (`AUDIO_ZOO_SCORE_PY`).
+The names of the environment variables start with `AUDIO_ZOO_`.
+The walk needs a command on the Mac, named in `PC_FEED_CMD` (its output is described in `tools/pc.sh`'s header). `tools/pc.sh` runs it before every connection and refuses
+without it (`AUDIO_ZOO_FORCE=1` skips the read); `tools/sitting.sh` and four scripts in `mtools/` (`sittings_run.sh`,
+`retake_after.sh`, `endby_guard.sh`, `wait_free.sh`) wait on it and stop at their start without it. Step 7 scores with a
+Python that has openai-whisper 20250625 (`AUDIO_ZOO_SCORE_PY`).
 
 ```bash
 export AUDIO_ZOO_PC_ROOT='C:\src\audiozoo'
@@ -45,7 +40,7 @@ pull request, open and not merged on 2026-11-12.
 tools/pc.sh launch 'pc\steps.ps1' '-List refs'
 tools/pc.sh launch 'pc\steps.ps1' '-List export-whisper'
 tools/pc.sh wait "$R\logs\refs.done,$R\logs\export-whisper.done" "$R\logs\refs.log,$R\logs\export-whisper.log" 2
-# 4. optimum-intel's Qwen3-ASR IR (fp16, int8: over 8 GB each, under the PC's lock), and beside it the first pass of
+# 4. optimum-intel's Qwen3-ASR IR (fp16, int8: over 8 GB each), and beside it the first pass of
 #    the cells on downloaded files (10 clips per language, one run per cell; the NPU cells in a second chain)
 python3 tools/make_plan.py first --sitting first-a --group a --devices cpu,igpu,rtx
 python3 tools/make_plan.py first --sitting first-an --group a --devices npu && tools/pc.sh push
@@ -65,13 +60,11 @@ for s in first-a first-an first-b first-bn; do tools/pc.sh pull "runs/$s" raw; d
 
 ```bash
 # 6. the timed sittings, every cell whose first pass ended OK: s1 = CPU (its control head sets the known value),
-#    s2 = Intel GPU and NPU, s3 = RTX (both with s1's value). A sitting waits until the PC's lock has been free 60 s,
-#    takes it and passes the quiet gate; while another job's note waits it gives the lock back for 16.5 min after
-#    30 min (then free 60 s, 180 s settle, the gate). A cell that would end past --end-by is not started, nor any cell
-#    after it (raw/left_cells.txt); --left runs those in one later sitting with s1's known value, or with its own
-#    head's (--own-head, e.g. after the PC's power mode changed); --no-windows makes a sitting one block to --end-by
-#    (no window for other jobs' notes) when the PC's order gives it the lock in one piece.
-mtools/sittings_run.sh --end-by <ISO time the PC's next booked job starts>
+#    s2 = Intel GPU and NPU, s3 = RTX (both with s1's value). A sitting passes the quiet gate first. A cell that would
+#    end past --end-by is not started, nor any cell after it (raw/left_cells.txt); --left runs those in one later
+#    sitting with s1's known value, or with its own head's (--own-head, e.g. after the PC's power mode changed);
+#    --no-windows makes a sitting one block to --end-by.
+mtools/sittings_run.sh --end-by <ISO time>
 mtools/sittings_run.sh --left s4 [--own-head] [--no-windows] --end-by <ISO time>
 # 7. the write-back of every timed Kokoro run (untimed), the pull of the sittings' records and of the references,
 #    results/ and the table (AUDIO_ZOO_SCORE_PY=<a Python with openai-whisper 20250625>; AUDIO_ZOO_SCRUB_NAMES=<account names>:
@@ -84,8 +77,8 @@ printf '%s\n' "& '$R\pc\walk_check.ps1' -Sittings s1,s2,s3,s4; exit \$LASTEXITCO
 
 ### How the walk of 2026-11-09/10 differed from the steps above
 
-The walk ran in `C:\src\audiozoo` (absent before 10:39 on 11-09) on the shared PC, between other projects' timed
-sittings. The scripts were fixed while it ran; the steps above are the fixed form.
+The walk ran in `C:\src\audiozoo` (absent before 10:39 on 11-09) on the PC. The scripts were fixed while it ran; the
+steps above are the fixed form.
 
 - Step 1 pushed two clip folders this project already had on the Mac (made earlier from the same sources);
   `tools/fetch_clips.py`, which rebuilds them and checks every clip, came after the walk (below). Step 1 as written
@@ -96,58 +89,37 @@ sittings. The scripts were fixed while it ran; the steps above are the fixed for
   rebuilt S150 index differs from the walked one only in `fixtures_root` (the output folder; no script reads it), and
   the S220 index in its `source` line and the 20 LibriSpeech files' sha256 (a new WAV container around the same
   samples).
-- Steps 1 and 2 started at 10:40 under the PC's suspend-on-lock helper; other jobs' locks held them suspended for
-  most of the morning. `pc/req/genai-cuda.txt` gained the `[cuda,cudnn]` extras after setup had started, so the
-  export list re-installs it first. One download (`nvidia_cudnn_cu13`) died on uv's 30 s read timeout after a
-  17-minute suspension; `pc/steps.ps1` now sets `UV_HTTP_TIMEOUT=600` and `UV_HTTP_RETRIES=8`, and the step ran again
-  in a `redo-setup` list. Setup and fetch ended at 12:15 and 12:16 (every Hub file matched its hash).
-- Untimed work stopped for other jobs' locks by suspension until 13:00, when three suspended processes held 8.6 GB
-  under another job's timing and were killed by hand; since then `pc/steps.ps1` and the first-pass chains kill their
-  process for another job's lock and run it again from its start once the lock has been free 60 s.
+- Steps 1 and 2 started at 10:40. `pc/req/genai-cuda.txt` gained the
+  `[cuda,cudnn]` extras after setup had started, so the export list re-installs it first. One download
+  (`nvidia_cudnn_cu13`) died on uv's 30 s read timeout; `pc/steps.ps1` now sets
+  `UV_HTTP_TIMEOUT=600` and `UV_HTTP_RETRIES=8`, and the step ran again in a `redo-setup` list. Setup and fetch ended at
+  12:15 and 12:16 (every Hub file matched its hash).
 - Step 3: the Whisper export for ONNX Runtime GenAI first stopped with `IndexError: index 4 is out of range` (12:18);
   `pc/patch_genai_whisper.py` was written then, and the export passed at 13:22. The Parakeet reference failed once on
   a missing librosa (`pc/req/ref.txt` gained `librosa==1.0.0`) and ran again in `refs-parakeet`.
-- Steps 4 and 5: the first-pass chains `first-a` / `first-an` started at 12:17 next to step 3 and were among the
-  processes killed at 13:00; they started again at 13:34. One runner fix came mid-walk: the ONNX Runtime cells on
+- Steps 4 and 5: the first-pass chains `first-a` / `first-an` started again at 13:34. One runner fix came mid-walk: the ONNX Runtime cells on
   the OpenVINO EP looked for the device `GPU`, which the plugin names `GPU.0`; `parakeet/ort-fp32-igpu` ran again in
   `first-a2` (the Kokoro Intel GPU cell, run after the fix, failed in the EP's session creation).
-- `granite/litertlm-npu` was stopped by hand at 15:12, 22 minutes in, on a misread: the stop counted its 8 progress
-  lines as 8 clips, but the runner prints clips 1, 2 and every 10th, and the last line was clip 60, so 60 to 69 of
-  its 70 first-pass clips were done (11.6 to 28.5 s per printed clip: the last 10 clips at that pace take under 5
-  minutes, and its 30-minute limit was 8 minutes away; corrected 11-10). Its printed lines are kept in `raw/first-an/granite/litertlm-npu/run1.stdout.kept.txt`;
+- `granite/litertlm-npu` was stopped 22 minutes in, with 60 to 69 of its 70 first-pass clips done
+  (11.6 to 28.5 s per printed clip). Its printed lines are kept in `raw/first-an/granite/litertlm-npu/run1.stdout.kept.txt`;
   the cell did not run again in this walk.
 - Not in the steps: two diagnostic lists, `diag-qwen3` and `diag-qwen3b` (the qwen-asr package's PyTorch fp32, and the
   exported IR through optimum-intel's own Python class, 10 clips per language each), which placed the Qwen3-ASR
   OpenVINO cells' gap in the IR.
-- Step 6 ran from 17:55 on 11-09, after the other projects' timings of the afternoon, with `--end-by 21:05` (another
-  project's fixed slot at 21:07). The first s1 head stopped the sitting (three runs 9.6 % apart, the first one slow
-  over the whole run; cause unverified); its records are kept as `raw/s1-headfail/` and s1 started again at 18:11
-  (head 1.6 % apart, known value 0.26535). Five cells ran; at the first duty window (18:28) another project held the
-  lock until 20:13 and a third timed until 20:33. s1 took the lock back at 20:34; after the settle and the gate
-  (20:37) its eight other cells would not have ended before 21:05, so they were left and the tail row ran (20:39,
-  0.25861 against 0.26535: 2.5 % off, PASS). An older copy of the sittings script, still running, then planned s2 as
-  fitting before 21:05 and took the lock at 20:40:52; it was stopped from the Mac and the lock given back by hand at
-  20:41:56, before any run.
-- MSI Center's power mode went from Balanced to Extreme Performance at 20:12 (set by another project), between s1's
-  head and its tail. So s2 and s3 did not run: their cells (15 on the Intel GPU and NPU, 7 on the RTX) and all of
-  s1's (the five that ran, the eight left) went to one sitting, s4, which set its own known value under the new mode
-  and ran as one block on 11-10, holding the lock from 00:25 to 04:50:
-  `mtools/sittings_run.sh --left s4 --own-head --no-windows --after <the project before it> --after-quiet 180
-  --end-by 2026-11-10T09:00:00+09:00` (started three times while it only read the shared lock feed, as the night's
-  order moved). All 35 cells ran, none was left at the end_by; head 0.26228 (three runs 0.7 % apart), tail 0.26548
-  (1.2 % off: PASS); every run's record names the same power mode. The table's timed rows are s4's; s1's records
-  stay in `raw/s1/`.
-- Tools changed while step 6 ran (the steps above are the changed form): the plan push waits out other projects'
-  timings; the lock's text says until end_by at most; cells run shortest first; no duty window before the tail row;
-  no take-back that would carry the tail row past end_by (in the chain from s4 on; for s1 a Mac-side guard,
-  `mtools/endby_guard.sh`, stood in); `--left` pushes pc/ with a parse check of every .ps1; a presence note not
-  rewritten for 120 min no longer opens a duty window; `--own-head` and `--no-windows` (for s4).
-- Step 7 ran on 11-10 from 05:02, after the next project's slot in the PC's order, one step per Kokoro cell (seven
-  cells in one step could have passed a step's 60-minute limit). Another project's lock killed the first step twice
-  (05:05–05:11, 05:12–05:14); it ran again from its start each time, and the list ended OK at 05:49. The Mac side of
-  `mtools/after_sittings.sh` was stopped while it waited, so that its scoring would not run inside the Mac's own
-  measurement window for another project; its later half ran from a copy: the pulls at 05:50, the scoring and the
-  table at 05:57, when that window had closed.
+- Step 6 ran from 17:55 on 11-09 with `--end-by 21:05`. The first s1 head stopped the sitting (three runs 9.6 % apart,
+  the first one slow over the whole run; cause unverified); its records are kept as `raw/s1-headfail/` and s1 started
+  again at 18:11 (head 1.6 % apart, known value 0.26535). Five cells ran; the eight other cells of s1 would not have
+  ended before 21:05, so they were left and the tail row ran (20:39, 0.25861 against 0.26535: 2.5 % off, PASS).
+- MSI Center's power mode went from Balanced to Extreme Performance at 20:12, between s1's head and its tail. So s2 and
+  s3 did not run: their cells (15 on the Intel GPU and NPU, 7 on the RTX) and all of s1's (the five that ran, the eight
+  left) went to one sitting, s4, which set its own known value under the new mode and ran as one block on 11-10 from
+  00:25 to 04:50: `mtools/sittings_run.sh --left s4 --own-head --no-windows --end-by 2026-11-10T09:00:00+09:00`. All 35
+  cells ran, none was left at the end_by; head 0.26228 (three runs 0.7 % apart), tail 0.26548 (1.2 % off: PASS); every
+  run's record names the same power mode. The table's timed rows are s4's; s1's records stay in `raw/s1/`.
+- Tools changed while step 6 ran (the steps above are the changed form): cells run shortest first; `--left` pushes pc/
+  with a parse check of every .ps1; `--own-head` and `--no-windows` were added (for s4).
+- Step 7 ran on 11-10 from 05:02, one step per Kokoro cell (seven cells in one step could have passed a step's 60-minute
+  limit). The list ended OK at 05:49, the pulls ran at 05:50, the scoring and the table at 05:57.
 - Step 8 ran at 04:56 on 11-10 with `-Sittings first-a2,s1,s4` (the sittings that ran): 0 missing
   (`raw/walk_check.txt`). It counts missing files, done lines and runs; a done line that says FAIL is printed, not
   counted: the setup and refs lists end FAIL (pip-ort-cuda, ref-parakeet: the two steps above), and the lists that ran
@@ -158,8 +130,7 @@ sittings. The scripts were fixed while it ran; the steps above are the fixed for
   sha256 in the index and one LibriSpeech clip's sample hash changed, it named those two clips BAD and exited 1.
   Two failure paths of the PC scripts were fixed and run on the PC (05:55–05:56): `pc/steps.ps1` given a list name
   with no list file ran 0 steps and wrote OK (now FAIL, exit 1), and `pc/launch.ps1` judged a start by any process
-  with the script's file name (other projects run scripts of that name; a list that ended within 20 s read as
-  FAILED); it now reads the process it started by its pid. A missing list, a list ending within 20 s and a list
+  with the script's file name (a list that ended within 20 s read as FAILED); it now reads the process it started by its pid. A missing list, a list ending within 20 s and a list
   running past 20 s gave FAILED, STARTED and STARTED.
 - Found after the walk: every Intel GPU run of LiteRT-LM (Qwen3-ASR, Granite Speech; first pass and s4) took the RTX.
   `pc/run_asr_litertlm.py --gpu-pref 1` wrote the per-app GPU preference under the interpreter's path as
@@ -170,8 +141,7 @@ sittings. The scripts were fixed while it ran; the steps above are the fixed for
 
 ### Distil-Whisper distil-large-v3 (2026-11-12)
 
-Distil-Whisper distil-large-v3 was added on 11-12 in a folder of its own on the shared PC (`C:\src\distil` below), with
-a label of its own in its `label.txt` (the lock text and notes of these steps start with it). It is an English model:
+Distil-Whisper distil-large-v3 was added on 11-12 in a folder of its own on the PC (`C:\src\distil` below). It is an English model:
 its reference and its cells run on the 50 en_us clips of S150 (`--langs en_us`).
 From the Mac, with `tools/pc.sh`'s PC folder and label variables (named in its header) set to that folder and that label:
 

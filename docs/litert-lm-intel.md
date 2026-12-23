@@ -29,7 +29,7 @@ take form p1: the plan's unit carries `gpu_pref` (`tools/make_plan.py`), the cha
 starts and removes it after it ends, and the run's meta records the values written, the adapter line and the engine's
 path.
 
-The Intel GPU rows come from `raw/intel-gpu-timed/`: one timed block on 11-10 from 12:15 to 12:59, its control head 0.26185
+The Intel GPU rows come from `raw/intel-gpu-timed/`: one timed block on 11-10, its control head 0.26185
 and tail 0.25959 against s4's known value 0.26228 (0.2 % and 1.0 % off). Each run's log names the Intel GPU
 (`Selected adapter: Intel(R) Graphics, arch=xe-3lpg, vendor=intel, backend=Direct3D 12, adapterType=Integrated GPU`)
 and each run held Intel GPU memory (shared: 2235 MiB for Qwen3-ASR, 4012 MiB for Granite Speech). Granite Speech
@@ -77,8 +77,8 @@ pins `openvino==2026.4.1`, the version in the LiteRT-LM venv) beside LiteRT-LM's
   (`vclAllocatedExecutableCreate4 result: 0x78000004 - [NPU_VCL] Compiler returned msg: Compilation failed`), so no
   plugin was applied (`0 compiler plugins were applied successfully`) and the model ran on the CPU after a 402 s load.
 
-Qwen3-ASR then ran every clip this way, first untimed under a lock that was not a timing (`raw/intel-first-npu-qwen/`) and
-then timed (`raw/intel-plugin-npu-timed/`: one block on 11-10 from 13:50 to 14:08, its control head 0.26307 and tail 0.26987 against
+Qwen3-ASR then ran every clip this way, first untimed (`raw/intel-first-npu-qwen/`) and
+then timed (`raw/intel-plugin-npu-timed/`: one block on 11-10, its control head 0.26307 and tail 0.26987 against
 s4's known value 0.26228, 0.3 % and 2.9 % off): en WER 4.43 / zh CER 6.50 / ja CER 5.39, which passes,
 RTF 0.2672, 2378 MiB on the NPU. 119 of its 150 answers are the same text as the CPU backend's (s4), and none is
 under 70 % or over 150 % of that answer's length.
@@ -119,7 +119,7 @@ for s in intel-gpu-adapter-check intel-first-gpu intel-first-npu-granite; do too
 AUDIO_ZOO_LOCK_WHAT="timing: sitting intel-gpu-timed (control head/tail + Intel GPU 2 cells + Intel NPU Granite, one block) until HH:MM" \
   tools/sitting.sh intel-gpu-timed
 # the compiler-plugin folders (pc/npu_plugin_dir.py fetches the nightly wheel and checks its sha256), then the probe
-# under one lock that is not a timing (its runs hold over 8 GB)
+# (its runs hold over 8 GB)
 tools/pc.sh push
 tools/pc.sh launch 'pc\steps.ps1' '-List npujit-intel'
 tools/pc.sh wait "$R\logs\npujit-intel.done" "$R\logs\npujit-intel.log" 1
@@ -128,7 +128,7 @@ tools/pc.sh launch 'pc\chain.ps1' "-Plan $R\pc\plans\intel-npu-plugin-check.json
 tools/pc.sh wait "$R\runs\intel-npu-plugin-check\chain.done" "$R\runs\intel-npu-plugin-check\chain.log" 1
 tools/pc.sh pull runs/intel-npu-plugin-check raw
 tools/pc.sh lock release
-# Qwen3-ASR on the NPU through the plugin: every clip under one lock that is not a timing, then its timed sitting
+# Qwen3-ASR on the NPU through the plugin: every clip untimed, then its timed sitting
 # (pc/plans/intel-plugin-npu-timed.json: the first pass's time as the unit's estimate, control head and tail, one block)
 tools/pc.sh lock take "qwen3asr npu first pass (not a timing) until HH:MM"
 tools/pc.sh launch 'pc\chain.ps1' "-Plan $R\pc\plans\intel-first-npu-qwen.json -Mode first"
